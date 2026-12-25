@@ -21,14 +21,16 @@ function initialState(p: Project): ReadmeState {
 /**
  * Loads a project's README in two layers:
  *  1. the bundled snapshot in /public/readmes (fast, works offline)
- *  2. the live README from raw.githubusercontent.com (replaces the snapshot when it arrives)
+ *  2. the live README from raw.githubusercontent.com (replaces snapshot unless privateRepo/preferSnapshot is set)
  */
 export function useProjectReadme(project: Project): ReadmeState {
   const [state, setState] = useState<ReadmeState>(() => initialState(project));
 
   useEffect(() => {
     setState(initialState(project));
-    if (cache.get(project.id)?.source === 'live') return;
+    const skipLive = Boolean(project.privateRepo || project.preferSnapshot);
+    const cached = cache.get(project.id);
+    if (cached && (cached.source === 'live' || skipLive)) return;
 
     const ctrl = new AbortController();
     let gotLive = false;
@@ -39,13 +41,18 @@ export function useProjectReadme(project: Project): ReadmeState {
       setState({ status: 'ready', content, source: 'snapshot' });
     });
 
-    const live = fetchText(liveUrl(project), ctrl.signal).then((content) => {
-      gotLive = true;
-      cache.set(project.id, { content, source: 'live' });
-      setState({ status: 'ready', content, source: 'live' });
-    });
+    const jobs: Promise<void>[] = [snapshot];
 
-    Promise.allSettled([snapshot, live]).then((results) => {
+    if (!skipLive) {
+      const live = fetchText(liveUrl(project), ctrl.signal).then((content) => {
+        gotLive = true;
+        cache.set(project.id, { content, source: 'live' });
+        setState({ status: 'ready', content, source: 'live' });
+      });
+      jobs.push(live);
+    }
+
+    Promise.allSettled(jobs).then((results) => {
       if (ctrl.signal.aborted) return;
       if (results.every((r) => r.status === 'rejected')) {
         setState({ status: 'error', content: '', source: null });

@@ -66,5 +66,9 @@ export function useInterfaceSound() {
     };
   }, []);
 
-  return { soundEnabled: enabled, toggleSound: () => setEnabled((current) => !current) };
+  return {
+    soundEnabled: enabled,
+    setSoundEnabled: setEnabled,
+    toggleSound: () => setEnabled((current) => !current),
+  };
 }

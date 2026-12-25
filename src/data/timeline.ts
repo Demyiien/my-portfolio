@@ -1,0 +1,73 @@
+import type { TimelineItem } from '@/types';
+
+export const timeline: TimelineItem[] = [
+  {
+    hash: 'f4c9a1e',
+    date: '2026-12',
+    branch: 'HEAD -> main',
+    title: '1st Place Champion — Pasko Dash (GDG CTU Main Christmas Game Jam)',
+    detail: 'Champion + Best in Gameplay, Creativity & Technical Execution among 12 entries (Phaser 3 · custom 3D raycaster).',
+    highlight: true,
+    target: { kind: 'project', itemId: 'pasko-dash' },
+  },
+  {
+    hash: 'd81e30b',
+    date: '2026-12',
+    title: 'IBM SkillsBuild — Artificial Intelligence Fundamentals',
+    detail: 'Earned Credly-verified IBM AI Fundamentals credential.',
+    target: { kind: 'certificate', itemId: 'ibm-ai-fundamentals' },
+  },
+  {
+    hash: 'c72b4f1',
+    date: '2026-12',
+    title: 'Flappy Birb — CSIT227 OOP Capstone (v1.0.0)',
+    detail: 'Led development (88 commits) on a pure Java Swing & JTable desktop game using Singleton, Facade & Decorator patterns.',
+    highlight: true,
+    target: { kind: 'project', itemId: 'flappy-birb' },
+  },
+  {
+    hash: 'b19a04c',
+    date: '2026-11',
+    title: 'AI Ready ASEAN & Google Generative AI Accelerator',
+    detail: 'Completed 12-hr ASEAN Foundation AI curriculum (15 modules) and SmartBridge Google GenAI Accelerator.',
+    target: { kind: 'certificate', itemId: 'ai-ready-asean' },
+  },
+  {
+    hash: '9e3f18a',
+    date: '2026-10',
+    branch: 'org/ttsp',
+    title: 'TTSP-Newsroom — Editorial Calendar, Dashboard & Admin Roles',
+    detail: 'Shipped 26 commits to The Technologian platform: 7-column calendar grid, post publishing, live Supabase metrics, and admin role drawer.',
+    highlight: true,
+    target: { kind: 'project', itemId: 'ttsp-newsroom' },
+  },
+  {
+    hash: '8a4d22e',
+    date: '2026-10',
+    title: 'RagIT & fconvert',
+    detail: 'Built hybrid-search RAG compliance verification platform (FastAPI · LanceDB · BM25) and pluggable FFmpeg CLI converter.',
+    target: { kind: 'project', itemId: 'ragit' },
+  },
+  {
+    hash: '5b11c09',
+    date: '2026-05',
+    title: 'CodeChum C Programming 2 & jee.ply',
+    detail: 'Scored 932/950 in CSIT122 C Programming 2 and shipped mobile-first Cebu jeepney routing app for SolutionsFest.',
+    target: { kind: 'project', itemId: 'jee-ply' },
+  },
+  {
+    hash: '3f09e7d',
+    date: '2025-08',
+    title: 'TUO — UNESCO Youth International Hackathon',
+    detail: 'Built an AI fact-checking Chrome Extension (Manifest V3 + Express + OpenRouter + Serper) highlighting suspicious claims.',
+    target: { kind: 'project', itemId: 'tuo-unesco' },
+  },
+  {
+    hash: '1a02c5b',
+    date: '2025-02',
+    branch: 'init',
+    title: 'CIT-U × MIT AI Seminar & Foundations',
+    detail: 'Attended CIT-U / UNILAB "AI for Higher Education" led by MIT speakers; earned CodeChum C & Python certifications.',
+    target: { kind: 'certificate', itemId: 'cit-ai-higher-ed' },
+  },
+];

@@ -156,7 +156,7 @@ export default function CursorTrail({ paused = false }: Props) {
 
   return (
     <>
-      <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none fixed inset-0 z-20 h-full w-full mix-blend-screen" />
+      <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none fixed inset-0 z-[5] h-full w-full mix-blend-screen" />
       <div ref={ringRef} aria-hidden="true" data-visible="false" data-hover="false" data-pressed="false" className="tk-cursor-ring" />
     </>
   );
