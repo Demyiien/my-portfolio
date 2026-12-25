@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { X } from 'lucide-react';
+import { Keyboard, X } from 'lucide-react';
 
 interface Props {
   open: boolean;
@@ -7,15 +7,14 @@ interface Props {
 }
 
 const SHORTCUTS: { keys: string; desc: string }[] = [
-  { keys: 'Ctrl + K', desc: 'Open Rofi command launcher' },
-  { keys: 'Alt + T', desc: 'Toggle Floating / Tiling window layout' },
+  { keys: 'Ctrl + K', desc: 'Open Quick Search palette' },
   { keys: 'Alt + 1 / 2 / 3', desc: 'Switch virtual workspaces' },
-  { keys: 'Alt + M', desc: 'Maximize / restore focused window' },
+  { keys: 'Alt + M', desc: 'Maximize or restore focused window' },
   { keys: 'Alt + Q', desc: 'Close focused window' },
-  { keys: '?', desc: 'Toggle this keybindings cheat sheet' },
-  { keys: 'Right-click desktop', desc: 'Open desktop context menu' },
+  { keys: '?', desc: 'Toggle keyboard shortcuts sheet' },
+  { keys: 'Right-click screen', desc: 'Open desk context menu' },
   { keys: 'Drag edges / corner', desc: 'Resize any floating window' },
-  { keys: 'Double-click title bar', desc: 'Toggle window maximize' },
+  { keys: 'Double-click header', desc: 'Toggle window maximize' },
 ];
 
 export default function KeybindsModal({ open, onClose }: Props) {
@@ -66,12 +65,13 @@ export default function KeybindsModal({ open, onClose }: Props) {
       className="os-dialog os-keys-dialog"
     >
       <div className="os-keys-head">
-        <h1 id="keys-heading" className="text-xs font-bold tracking-[0.18em] text-white uppercase">
-          <span className="text-tk-red">$</span> man keybindings
+        <h1 id="keys-heading" className="inline-flex items-center gap-2 font-display text-sm font-semibold text-ag-text">
+          <Keyboard size={15} className="text-ag-accent" aria-hidden="true" />
+          <span>Keyboard Shortcuts</span>
         </h1>
         <form method="dialog">
-          <button type="submit" className="os-wm-btn os-wm-btn-close" aria-label="Close keybindings" autoFocus>
-            <X size={12} aria-hidden="true" />
+          <button type="submit" className="os-wm-btn os-wm-btn-close" aria-label="Close keyboard shortcuts" autoFocus>
+            <X size={13} aria-hidden="true" />
           </button>
         </form>
       </div>
@@ -80,7 +80,7 @@ export default function KeybindsModal({ open, onClose }: Props) {
         {SHORTCUTS.map((s) => (
           <div key={s.keys} className="os-keys-row">
             <dt className="os-keys-kbd">{s.keys}</dt>
-            <dd className="text-xs text-[#bdbdbd]">{s.desc}</dd>
+            <dd className="text-xs text-ag-text-secondary">{s.desc}</dd>
           </div>
         ))}
       </dl>

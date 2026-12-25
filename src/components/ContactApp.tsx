@@ -23,70 +23,96 @@ export default function ContactApp() {
   )}&body=${encodeURIComponent(body.trim())}`;
 
   return (
-    <div className="terminal-scroll tk-view-enter h-full overflow-y-auto overscroll-contain p-5 md:p-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-tk-line pb-3.5">
+    <div className="ag-app-shell ag-scroll ag-view-enter h-full overflow-y-auto overscroll-contain p-5 md:p-7">
+      <div className="ag-border-b flex flex-wrap items-baseline justify-between gap-2 pb-4">
         <div>
-          <p className="text-[10px] tracking-[0.18em] text-tk-dim uppercase">$ ./contact.sh</p>
-          <h1 className="mt-1 font-display text-2xl font-bold text-white">
-            Get in touch<span className="text-tk-red">.</span>
+          <p className="ag-font-mono ag-text-accent text-[10.5px] font-medium tracking-[0.16em] uppercase">
+            Contact
+          </p>
+          <h1 className="ag-font-display ag-phosphor-heading ag-text mt-1 text-2xl font-bold tracking-tight">
+            Get in touch<span className="ag-text-accent">.</span>
           </h1>
         </div>
-        <span className="inline-flex items-center gap-1.5 text-[10px] text-tk-green uppercase">
-          <span className="status-dot" aria-hidden="true" /> open to collab
+        <span className="ag-font-mono ag-text-accent-2 text-[10.5px] tracking-[0.12em] uppercase">
+          Open to collaborate
         </span>
       </div>
 
-      {/* Flat key-value channels — no nested cards */}
-      <dl className="lx-kv-list mt-2">
-        <div className="lx-kv-row">
-          <dt className="lx-kv-key">email</dt>
+      {/* Flat key-value channels — zero nested boxes */}
+      <dl className="ag-kv-list mt-2">
+        <div className="ag-kv-row">
+          <dt className="ag-kv-key">Email</dt>
           <dd className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2">
-            <a href={`mailto:${profile.email}`} className="break-all text-xs text-white hover:text-tk-red">
+            <a
+              href={`mailto:${profile.email}`}
+              className="ag-text ag-hover-accent break-all text-[13px] font-medium"
+            >
               {profile.email}
             </a>
-            <div className="flex shrink-0 items-center gap-3 text-[11px]">
-              <button type="button" onClick={copyEmail} className="lx-link-inline text-tk-dim">
-                {copied ? <Check size={12} className="text-tk-green" aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
-                <span>{copied ? 'copied' : 'copy'}</span>
+            <div className="flex shrink-0 items-center gap-3.5 text-[12px]">
+              <button
+                type="button"
+                onClick={copyEmail}
+                className="ag-link-inline ag-text-muted"
+              >
+                {copied ? (
+                  <Check size={13} className="ag-text-success" aria-hidden="true" />
+                ) : (
+                  <Copy size={12} aria-hidden="true" />
+                )}
+                <span>{copied ? 'Copied' : 'Copy'}</span>
               </button>
-              <a href={`mailto:${profile.email}`} className="lx-link-inline text-tk-red">
-                <Mail size={12} aria-hidden="true" /> mail
+              <a href={`mailto:${profile.email}`} className="ag-link-inline">
+                <Mail size={12} aria-hidden="true" />
+                <span>Mail</span>
               </a>
             </div>
           </dd>
         </div>
 
-        {profile.links.map((link) => (
-          <div key={link.url} className="lx-kv-row">
-            <dt className="lx-kv-key">{link.label.toLowerCase().includes('github') ? 'github' : 'itch.io'}</dt>
-            <dd className="flex min-w-0 flex-1 items-center justify-between gap-2">
-              <a href={link.url} target="_blank" rel="noreferrer" className="lx-link-inline text-white">
-                {link.label.toLowerCase().includes('github') ? (
-                  <GithubIcon size={13} aria-hidden="true" />
-                ) : (
-                  <Gamepad2 size={13} aria-hidden="true" />
-                )}
-                <span>{link.handle}</span>
-                <ArrowUpRight size={12} aria-hidden="true" />
-              </a>
-            </dd>
-          </div>
-        ))}
+        {profile.links.map((link) => {
+          const isGithub = link.label.toLowerCase().includes('github');
+          return (
+            <div key={link.url} className="ag-kv-row">
+              <dt className="ag-kv-key">{isGithub ? 'GitHub' : 'itch.io'}</dt>
+              <dd className="flex min-w-0 flex-1 items-center justify-between gap-2">
+                <a
+                  href={link.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="ag-link-inline ag-text text-[13px]"
+                >
+                  {isGithub ? (
+                    <GithubIcon size={13} aria-hidden="true" />
+                  ) : (
+                    <Gamepad2 size={13} aria-hidden="true" />
+                  )}
+                  <span>{link.handle}</span>
+                  <ArrowUpRight size={12} aria-hidden="true" />
+                </a>
+              </dd>
+            </div>
+          );
+        })}
 
-        <div className="lx-kv-row">
-          <dt className="lx-kv-key">loc</dt>
-          <dd className="text-xs text-[#bdbdbd]">{profile.location} (UTC+8)</dd>
+        <div className="ag-kv-row">
+          <dt className="ag-kv-key">Location</dt>
+          <dd className="ag-text-secondary text-[13px]">
+            {profile.location} (UTC+8)
+          </dd>
         </div>
       </dl>
 
       <form
-        className="mt-5 space-y-2.5 border-t border-tk-line pt-4"
+        className="ag-border-t mt-5 space-y-3 pt-5"
         onSubmit={(e) => {
           e.preventDefault();
           window.location.href = mailtoHref;
         }}
       >
-        <p className="text-[10px] tracking-[0.18em] text-tk-dim uppercase">// quick mailto dispatch</p>
+        <p className="ag-font-mono ag-text-muted text-[10.5px] font-medium tracking-[0.16em] uppercase">
+          Quick Message
+        </p>
         <label htmlFor="contact-subject" className="sr-only">
           Subject
         </label>
@@ -95,8 +121,8 @@ export default function ContactApp() {
           type="text"
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
-          placeholder="subject — e.g. Hackathon / Project collab"
-          className="os-input"
+          placeholder="Subject — e.g. Hackathon or Project collaboration"
+          className="ag-input"
         />
         <label htmlFor="contact-body" className="sr-only">
           Message
@@ -106,10 +132,10 @@ export default function ContactApp() {
           rows={3}
           value={body}
           onChange={(e) => setBody(e.target.value)}
-          placeholder="write a note..."
-          className="os-input resize-none"
+          placeholder="Write a note..."
+          className="ag-input resize-none"
         />
-        <button type="submit" className="lx-btn lx-btn-primary w-full justify-center py-2.5">
+        <button type="submit" className="ag-btn ag-btn-primary w-full justify-center py-2.5">
           <Send size={13} aria-hidden="true" />
           <span>Open in Mail Client</span>
         </button>

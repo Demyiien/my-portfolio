@@ -1,14 +1,13 @@
 import { useEffect, useRef } from 'react';
-import type { LayoutMode, WindowKind, WorkspaceId } from '@/types';
+import type { StageSize, WindowKind, WorkspaceId } from '@/types';
 
 interface Props {
   position: { x: number; y: number } | null;
-  layoutMode: LayoutMode;
+  containerSize: StageSize;
   workspace: WorkspaceId;
   onClose: () => void;
   onOpenLauncher: () => void;
   onOpenApp: (kind: WindowKind) => void;
-  onToggleLayout: () => void;
   onSelectWorkspace: (ws: WorkspaceId) => void;
   onCloseAll: () => void;
   onReboot: () => void;
@@ -16,12 +15,11 @@ interface Props {
 
 export default function ContextMenu({
   position,
-  layoutMode,
+  containerSize,
   workspace,
   onClose,
   onOpenLauncher,
   onOpenApp,
-  onToggleLayout,
   onSelectWorkspace,
   onCloseAll,
   onReboot,
@@ -46,10 +44,12 @@ export default function ContextMenu({
 
   if (!position) return null;
 
-  const vw = typeof window !== 'undefined' ? window.innerWidth : 1440;
-  const vh = typeof window !== 'undefined' ? window.innerHeight : 900;
-  const x = Math.min(position.x, vw - 224);
-  const y = Math.min(position.y, vh - 300);
+  const menuW = 224;
+  const menuH = 276;
+  const maxX = Math.max(8, containerSize.width - menuW - 8);
+  const maxY = Math.max(8, containerSize.height - menuH - 8);
+  const x = Math.min(Math.max(8, position.x), maxX);
+  const y = Math.min(Math.max(8, position.y), maxY);
 
   const act = (fn: () => void) => () => {
     onClose();
@@ -60,31 +60,29 @@ export default function ContextMenu({
     <div
       ref={ref}
       role="menu"
-      aria-label="Desktop actions"
-      style={{ translate: `${Math.max(8, x)}px ${Math.max(8, y)}px` }}
+      aria-label="Desk actions"
+      style={{ transform: `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)` }}
       className="os-ctx"
     >
       <button type="button" role="menuitem" onClick={act(onOpenLauncher)} className="os-ctx-item">
-        <span>Rofi Launcher</span>
-        <span className="os-ctx-hint">^K</span>
+        <span>Quick Search</span>
+        <span className="os-ctx-hint">Ctrl+K</span>
       </button>
-      <button type="button" role="menuitem" onClick={act(() => onOpenApp('terminal'))} className="os-ctx-item">
-        <span>Open terminal</span>
-        <span className="os-ctx-hint">dsh</span>
+      <button type="button" role="menuitem" onClick={act(() => onOpenApp('about'))} className="os-ctx-item">
+        <span>Open About Me</span>
       </button>
       <button type="button" role="menuitem" onClick={act(() => onOpenApp('projects'))} className="os-ctx-item">
-        <span>Open projects/</span>
+        <span>Open Projects</span>
       </button>
       <button type="button" role="menuitem" onClick={act(() => onOpenApp('certificates'))} className="os-ctx-item">
-        <span>Open certificates/</span>
+        <span>Open Certificates</span>
+      </button>
+      <button type="button" role="menuitem" onClick={act(() => onOpenApp('terminal'))} className="os-ctx-item">
+        <span>Open Console</span>
       </button>
       <hr className="os-ctx-sep" />
-      <button type="button" role="menuitem" onClick={act(onToggleLayout)} className="os-ctx-item">
-        <span>Layout: {layoutMode === 'tile' ? 'Switch to Float' : 'Switch to Tile'}</span>
-        <span className="os-ctx-hint">Alt+T</span>
-      </button>
       <div className="os-ctx-ws" role="group" aria-label="Switch workspace">
-        <span className="text-[10px] text-tk-dim">Workspace</span>
+        <span className="font-mono text-[10px] text-ag-muted">Workspace</span>
         <div className="flex gap-1">
           {([1, 2, 3] as WorkspaceId[]).map((ws) => (
             <button
@@ -100,10 +98,10 @@ export default function ContextMenu({
       </div>
       <hr className="os-ctx-sep" />
       <button type="button" role="menuitem" onClick={act(onCloseAll)} className="os-ctx-item">
-        <span>Close workspace windows</span>
+        <span>Close All Windows</span>
       </button>
       <button type="button" role="menuitem" onClick={act(onReboot)} className="os-ctx-item os-ctx-danger">
-        <span>Reboot session</span>
+        <span>Restart CRT Display</span>
       </button>
     </div>
   );

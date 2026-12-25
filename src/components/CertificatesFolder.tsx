@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ArrowUpRight, Download, ExternalLink, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, Award, Download, ExternalLink, ShieldCheck } from 'lucide-react';
 import { certificates, getCertificate } from '@/data/certificates';
 
 interface Props {
@@ -9,24 +9,32 @@ interface Props {
 
 export default function CertificatesFolder({ onSelectCertificate, directOpen = false }: Props) {
   const base = import.meta.env.BASE_URL;
-  const [previewId, setPreviewId] = useState(certificates[0].id);
+  const [previewId, setPreviewId] = useState(certificates[0]?.id ?? '');
   const [pageIdx, setPageIdx] = useState(0);
   const previewRef = useRef<HTMLElement>(null);
 
   const active = getCertificate(previewId) ?? certificates[0];
+  if (!active) return null;
+
   const safePage = Math.min(pageIdx, active.previewImages.length - 1);
 
   return (
-    <div className="lx-ranger tk-view-enter">
-      <div className="lx-ranger-bar">
-        <span className="text-[11px] text-tk-dim">
-          <span className="text-tk-red">$</span> ls -la ~/certificates <span className="text-[#666]">({certificates.length} verified)</span>
+    <div className="ag-app-shell ag-split ag-view-enter">
+      <div className="ag-split-bar">
+        <span className="ag-text inline-flex items-center gap-2 text-[12px] font-semibold">
+          <Award size={14} className="ag-text-accent" aria-hidden="true" />
+          <span>Certificates</span>
+          <span className="ag-font-mono ag-text-muted text-[11px] font-normal">
+            {certificates.length} verified
+          </span>
         </span>
-        <span className="lx-ranger-hint text-[10px] text-tk-dim">select to inspect · double-click to pop out</span>
+        <span className="ag-split-hint ag-font-mono ag-text-dim text-[10.5px]">
+          Select to inspect · double-click to pop out
+        </span>
       </div>
 
-      <div className="lx-ranger-split">
-        <div className="lx-ranger-list terminal-scroll" role="listbox" aria-label="Certificates">
+      <div className="ag-split-body">
+        <div className="ag-split-list ag-scroll" role="listbox" aria-label="Certificates">
           {certificates.map((cert, idx) => {
             const selected = !directOpen && cert.id === active.id;
             return (
@@ -48,23 +56,23 @@ export default function CertificatesFolder({ onSelectCertificate, directOpen = f
                   }
                 }}
                 onDoubleClick={() => onSelectCertificate(cert.id)}
-                className="lx-ranger-item group"
+                className="ag-split-item group"
               >
-                <span className="lx-ranger-perm" aria-hidden="true">
+                <span className="ag-split-idx" aria-hidden="true">
                   0{idx + 1}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="lx-ranger-name">
+                  <span className="ag-split-name">
                     <span className="truncate">{cert.shortName}</span>
                   </span>
-                  <span className="lx-ranger-sub">
+                  <span className="ag-split-sub">
                     {cert.issuer} · {cert.date}
                   </span>
                 </span>
                 <ArrowUpRight
                   size={13}
                   aria-hidden="true"
-                  className="shrink-0 text-tk-dim opacity-0 transition-opacity group-hover:opacity-100"
+                  className="ag-text-accent shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
                 />
               </button>
             );
@@ -72,56 +80,75 @@ export default function CertificatesFolder({ onSelectCertificate, directOpen = f
         </div>
 
         {!directOpen && (
-          <section ref={previewRef} className="lx-ranger-preview terminal-scroll" aria-label={`Preview of ${active.name}`}>
-            <div className="lx-preview-head">
+          <section
+            ref={previewRef}
+            className="ag-split-preview ag-scroll"
+            aria-label={`Preview of ${active.name}`}
+          >
+            <div className="ag-preview-head">
               <div className="min-w-0">
-                <p className="text-[10px] tracking-[0.16em] text-tk-dim uppercase">
+                <p className="ag-font-mono ag-text-muted text-[10.5px] tracking-[0.14em] uppercase">
                   {active.issuer} · {active.date}
                 </p>
-                <h2 className="mt-1 font-display text-xl font-bold text-white">{active.name}</h2>
-                <p className="mt-1 text-xs leading-relaxed text-[#bdbdbd]">{active.summary}</p>
+                <h2 className="ag-font-display ag-phosphor-heading ag-text mt-1 text-xl font-bold tracking-tight">
+                  {active.name}
+                </h2>
+                <p className="ag-text-secondary mt-1.5 text-[13px] leading-relaxed">
+                  {active.summary}
+                </p>
               </div>
               <button
                 type="button"
                 onClick={() => onSelectCertificate(active.id)}
-                className="lx-btn shrink-0"
+                className="ag-btn shrink-0"
                 title="Open in dedicated viewer window"
               >
-                <span>Pop out</span>
-                <ArrowUpRight size={12} aria-hidden="true" />
+                <span>Open view</span>
+                <ArrowUpRight size={13} aria-hidden="true" />
               </button>
             </div>
 
-            <div className="mt-3 flex flex-wrap items-center gap-3 text-xs">
+            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
               {active.verifyUrl && (
-                <a href={active.verifyUrl} target="_blank" rel="noreferrer" className="lx-btn lx-btn-primary">
+                <a
+                  href={active.verifyUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="ag-btn ag-btn-primary"
+                >
                   <ShieldCheck size={13} aria-hidden="true" />
                   <span>{active.verifyLabel ?? 'Verify'}</span>
                   <ExternalLink size={11} aria-hidden="true" />
                 </a>
               )}
               {active.pdfFile && (
-                <a href={`${base}${active.pdfFile}`} target="_blank" rel="noreferrer" className="lx-link-inline">
-                  <Download size={12} aria-hidden="true" /> Open PDF
+                <a
+                  href={`${base}${active.pdfFile}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="ag-link-inline text-[12px]"
+                >
+                  <Download size={12} aria-hidden="true" />
+                  <span>Open PDF</span>
                 </a>
               )}
               {active.previewImages.length > 1 && (
-                <div className="flex gap-3 text-[11px]" role="group" aria-label="Document pages">
+                <div className="flex gap-3.5" role="group" aria-label="Document pages">
                   {active.previewImages.map((_, i) => (
                     <button
                       key={i}
                       type="button"
                       aria-pressed={safePage === i}
                       onClick={() => setPageIdx(i)}
-                      className={`lx-tab ${safePage === i ? 'lx-tab-active' : ''}`}
+                      className={`ag-tab text-[11.5px] ${safePage === i ? 'ag-tab-active' : ''}`}
                     >
-                      page {i + 1}
+                      Page {i + 1}
                     </button>
                   ))}
                 </div>
               )}
               {(active.score || active.credentialId) && (
-                <span className="ml-auto text-[11px] text-tk-green">
+                <span className="ag-font-mono ag-text-success ml-auto text-[11px]">
                   {active.score ? `Score: ${active.score}` : active.credentialId}
                 </span>
               )}
@@ -131,7 +158,9 @@ export default function CertificatesFolder({ onSelectCertificate, directOpen = f
               <img
                 src={`${base}${active.previewImages[safePage]}`}
                 alt={`${active.name} — page ${safePage + 1}`}
-                className="h-auto w-full border border-tk-line bg-white"
+                loading="lazy"
+                decoding="async"
+                className="ag-doc-img h-auto w-full"
               />
             </div>
           </section>

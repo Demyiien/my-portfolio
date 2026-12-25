@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, Mail, MapPin, Trophy } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Mail, MapPin, Sparkles, Trophy } from 'lucide-react';
 import GithubIcon from './GithubIcon';
 import mePhoto from '../../assets/images/me.jpg';
 import { profile } from '@/data/profile';
@@ -21,152 +21,172 @@ export default function AboutView({
   onOpenContact,
 }: Props) {
   return (
-    <div className="profile-page terminal-scroll tk-view-enter h-full overflow-y-auto overscroll-contain">
-      <div className="profile-eyebrow">
-        <span>
-          <span className="text-tk-red">$</span> cat ~/about_me.txt
+    <div className="ag-app-shell ag-about-page ag-scroll ag-view-enter h-full overflow-y-auto overscroll-contain">
+      <div className="ag-about-bar">
+        <span className="ag-font-mono ag-text-accent inline-flex items-center gap-2 text-[11px] font-medium tracking-wide uppercase">
+          <Sparkles size={12} aria-hidden="true" />
+          About Me
         </span>
-        <span className="flex items-center gap-1.5">
-          <MapPin size={11} aria-hidden="true" /> {profile.location}
+        <span className="ag-text-muted inline-flex items-center gap-1.5 text-[11.5px]">
+          <MapPin size={12} className="ag-text-accent-2" aria-hidden="true" />
+          {profile.location}
         </span>
       </div>
 
-      {/* Primary Hero — Highest Visual Hierarchy */}
-      <section className="profile-hero" aria-labelledby="profile-name">
-        <figure className="profile-photo">
-          <div className="profile-photo-frame">
-            <img src={mePhoto} alt={`Portrait of ${profile.fullName}`} decoding="async" />
-            <span aria-hidden="true" className="photo-corner photo-corner-tl" />
-            <span aria-hidden="true" className="photo-corner photo-corner-br" />
+      {/* Primary Hero — Crisp Portrait + Balanced Display Hierarchy */}
+      <section className="ag-profile-hero" aria-labelledby="profile-name">
+        <figure className="ag-profile-photo">
+          <div className="ag-photo-frame">
+            <img
+              src={mePhoto}
+              alt={`Portrait of ${profile.fullName}`}
+              decoding="async"
+              className="ag-photo-img"
+            />
+            <span aria-hidden="true" className="ag-photo-vignette" />
           </div>
-          <figcaption>
-            <span>me.jpg</span>
-            <span className="inline-flex items-center gap-1 text-tk-green">
-              <span className="status-dot" aria-hidden="true" /> online
-            </span>
+          <figcaption className="ag-photo-caption">
+            <span className="ag-text-accent-2">CIT-U CS</span>
+            <span className="ag-photo-caption-sub ag-text-dim">CEBU, PH</span>
           </figcaption>
         </figure>
 
-        <div className="profile-details">
-          <p className="section-label">{profile.fullName.toUpperCase()}</p>
-          <h1 id="profile-name">
+        <div className="ag-profile-identity">
+          <p className="ag-eyebrow-label">{profile.fullName}</p>
+          <h1 id="profile-name" className="ag-hero-title">
             {profile.name}
-            <span className="text-tk-red">.</span>
+            <span className="ag-text-accent">.</span>
           </h1>
-          <p className="profile-role">{profile.role}</p>
+          <p className="ag-hero-role">{profile.role}</p>
+        </div>
 
-          <p className="profile-lead">{profile.intro[0]}</p>
-          <p className="profile-subcopy">{profile.intro[1]}</p>
+        <div className="ag-profile-body">
+          <p className="ag-hero-lead">{profile.intro[0]}</p>
+          <p className="ag-hero-sub">{profile.intro[1]}</p>
 
-          {/* Primary CTA Row — flat, clear focal hierarchy */}
-          <div className="profile-cta-row">
-            <button type="button" onClick={onOpenProjects} className="lx-btn lx-btn-primary group">
+          {/* Primary CTA Row */}
+          <div className="ag-cta-row">
+            <button type="button" onClick={onOpenProjects} className="ag-btn ag-btn-primary group">
               <span>Explore {projects.length} projects</span>
-              <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              <ArrowRight
+                size={14}
+                className="transition-transform group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
             </button>
-            <a href={profile.links[0].url} target="_blank" rel="noreferrer" className="lx-btn">
+            <a href={profile.links[0].url} target="_blank" rel="noreferrer" className="ag-btn">
               <GithubIcon size={13} aria-hidden="true" />
               <span>GitHub</span>
               <ArrowUpRight size={12} aria-hidden="true" />
             </a>
-            <button type="button" onClick={onOpenContact} className="lx-btn">
+            <button type="button" onClick={onOpenContact} className="ag-btn">
               <Mail size={13} aria-hidden="true" />
-              <span>contact.sh</span>
+              <span>Contact</span>
             </button>
           </div>
 
-          {/* Flat typographic tech list — no pill clouds */}
-          <p className="profile-stack-line">
-            <span className="text-tk-dim">stack: </span>
+          {/* Inline dot-separated stack — zero pill soup */}
+          <p className="ag-stack-line">
+            <span className="ag-stack-prefix">Stack:</span>{' '}
             {profile.skills.join(' · ')}
           </p>
         </div>
       </section>
 
-      {/* 01 / Highlighted Work — Flat hairline rows directly on canvas */}
-      <section className="lx-section" aria-labelledby="selected-heading">
-        <div className="lx-section-head">
+      {/* 01 / Selected Work */}
+      <section className="ag-section" aria-labelledby="selected-heading">
+        <div className="ag-section-head">
           <h2 id="selected-heading">
-            <span className="text-tk-red">01 /</span> Selected Work
+            <span className="ag-font-mono ag-text-accent mr-2 text-[13px] font-semibold">
+              01 /
+            </span>
+            Selected Work
           </h2>
-          <button type="button" onClick={onOpenProjects} className="lx-link-subtle">
-            ls ~/projects ({projects.length}) →
+          <button type="button" onClick={onOpenProjects} className="ag-link-subtle">
+            <span>All Projects ({projects.length})</span>
+            <ArrowRight size={12} aria-hidden="true" />
           </button>
         </div>
 
-        <div className="lx-list">
+        <div className="ag-list">
           {selectedProjects.map((project, index) => (
             <button
               key={project.id}
               type="button"
               onClick={() => onSelectProject(project.id)}
-              className="lx-row group"
+              className="ag-row group"
             >
-              <span className="lx-row-idx">0{index + 1}</span>
+              <span className="ag-row-idx">0{index + 1}</span>
               <span className="min-w-0 flex-1">
-                <span className="lx-row-title">
+                <span className="ag-row-title">
                   <span>{project.name}</span>
                   {project.award && (
-                    <span className="ml-2.5 inline-flex items-center gap-1 text-[10px] font-bold tracking-wider text-tk-amber uppercase">
+                    <span className="ag-font-mono ag-text-warn inline-flex items-center gap-1 text-[10.5px] font-semibold tracking-wider uppercase">
                       <Trophy size={11} aria-hidden="true" /> 1st Place
                     </span>
                   )}
                 </span>
-                <span className="lx-row-desc">{project.tagline}</span>
+                <span className="ag-row-desc">{project.tagline}</span>
               </span>
-              <span className="hidden shrink-0 text-[10px] text-tk-dim sm:inline">{project.language}</span>
-              <ArrowUpRight
-                size={15}
-                className="shrink-0 text-tk-dim transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-tk-red"
-                aria-hidden="true"
-              />
+              <span className="ag-font-mono ag-text-dim hidden shrink-0 text-[11px] sm:inline">
+                {project.language}
+              </span>
+              <ArrowUpRight size={15} className="ag-row-arrow" aria-hidden="true" />
             </button>
           ))}
         </div>
       </section>
 
-      {/* 02 / Git Log Timeline */}
-      <section className="lx-section" aria-labelledby="timeline-heading">
-        <div className="lx-section-head">
+      {/* 02 / Timeline */}
+      <section className="ag-section" aria-labelledby="timeline-heading">
+        <div className="ag-section-head">
           <h2 id="timeline-heading">
-            <span className="text-tk-red">02 /</span> Timeline
+            <span className="ag-font-mono ag-text-accent mr-2 text-[13px] font-semibold">
+              02 /
+            </span>
+            Timeline
           </h2>
-          <span className="text-[10px] text-tk-dim">git log --graph --oneline</span>
+          <span className="ag-font-mono ag-text-dim text-[11px]">
+            Milestones &amp; Releases
+          </span>
         </div>
 
-        <ol className="lx-gitlog">
+        <ol className="ag-timeline">
           {timeline.map((item, i) => {
             const clickable = Boolean(item.target);
             const openTarget = () => {
               if (!item.target) return;
-              if (item.target.kind === 'project' && item.target.itemId) onSelectProject(item.target.itemId);
-              else if (item.target.kind === 'certificate' && item.target.itemId) onSelectCertificate(item.target.itemId);
+              if (item.target.kind === 'project' && item.target.itemId) {
+                onSelectProject(item.target.itemId);
+              } else if (item.target.kind === 'certificate' && item.target.itemId) {
+                onSelectCertificate(item.target.itemId);
+              }
             };
             return (
-              <li key={item.hash} className="lx-git-row" data-highlight={item.highlight ? 'true' : 'false'}>
-                <span className="lx-git-graph" aria-hidden="true">
-                  <span className={item.highlight ? 'text-tk-red' : 'text-tk-dim'}>*</span>
-                  {i < timeline.length - 1 && <span className="lx-git-line" />}
+              <li
+                key={item.hash}
+                className="ag-timeline-row"
+                data-highlight={item.highlight ? 'true' : 'false'}
+              >
+                <span className="ag-timeline-rail" aria-hidden="true">
+                  <span className="ag-timeline-node" />
+                  {i < timeline.length - 1 && <span className="ag-timeline-line" />}
                 </span>
-                <span className="lx-git-meta">
-                  <span className="text-tk-amber">{item.hash}</span>
-                  <span className="text-tk-dim">{item.date}</span>
-                </span>
+                <span className="ag-timeline-date">{item.date}</span>
                 <div className="min-w-0 flex-1">
                   {clickable ? (
-                    <button type="button" onClick={openTarget} className="lx-git-title group">
-                      {item.branch && <span className="mr-2 text-[10px] text-tk-green">({item.branch})</span>}
+                    <button type="button" onClick={openTarget} className="ag-timeline-title group">
                       <span>{item.title}</span>
                       <ArrowUpRight
                         size={12}
                         aria-hidden="true"
-                        className="ml-1 inline opacity-50 transition-opacity group-hover:opacity-100"
+                        className="shrink-0 opacity-55 transition-opacity group-hover:opacity-100"
                       />
                     </button>
                   ) : (
-                    <p className="lx-git-title">{item.title}</p>
+                    <p className="ag-timeline-title">{item.title}</p>
                   )}
-                  <p className="lx-git-detail">{item.detail}</p>
+                  <p className="ag-timeline-detail">{item.detail}</p>
                 </div>
               </li>
             );
@@ -174,45 +194,56 @@ export default function AboutView({
         </ol>
       </section>
 
-      {/* 03 / Verified Credentials — Clean flat table */}
-      <section className="lx-section" aria-labelledby="cert-heading">
-        <div className="lx-section-head">
+      {/* 03 / Verified Credentials */}
+      <section className="ag-section" aria-labelledby="cert-heading">
+        <div className="ag-section-head">
           <h2 id="cert-heading">
-            <span className="text-tk-red">03 /</span> Credentials
+            <span className="ag-font-mono ag-text-accent mr-2 text-[13px] font-semibold">
+              03 /
+            </span>
+            Verified Credentials
           </h2>
-          <button type="button" onClick={onOpenCertificates} className="lx-link-subtle">
-            open ~/certificates ({profile.certificates.length}) →
+          <button type="button" onClick={onOpenCertificates} className="ag-link-subtle">
+            <span>All Certificates ({profile.certificates.length})</span>
+            <ArrowRight size={12} aria-hidden="true" />
           </button>
         </div>
 
-        <ul className="lx-list">
+        <ul className="ag-list">
           {profile.certificates.map((cert) => (
             <li key={cert.id}>
               <button
                 type="button"
                 onClick={() => onSelectCertificate(cert.id)}
-                className="lx-row lx-row-compact group"
+                className="ag-row ag-row-compact group"
               >
                 <span className="min-w-0 flex-1">
-                  <span className="lx-row-title text-[12px]">{cert.name}</span>
-                  <span className="lx-row-desc">{cert.issuer}</span>
+                  <span className="ag-row-title text-[13px]">{cert.name}</span>
+                  <span className="ag-row-desc">{cert.issuer}</span>
                 </span>
-                {cert.score && <span className="hidden text-[10px] text-tk-green sm:inline">{cert.score}</span>}
-                <span className="shrink-0 text-[10px] text-tk-dim tabular-nums">{cert.date}</span>
-                <ArrowUpRight size={13} className="shrink-0 text-tk-dim group-hover:text-tk-red" aria-hidden="true" />
+                {cert.score && (
+                  <span className="ag-font-mono ag-text-success hidden text-[11px] sm:inline">
+                    {cert.score}
+                  </span>
+                )}
+                <span className="ag-font-mono ag-text-dim shrink-0 text-[11px] tabular-nums">
+                  {cert.date}
+                </span>
+                <ArrowUpRight size={14} className="ag-row-arrow" aria-hidden="true" />
               </button>
             </li>
           ))}
         </ul>
       </section>
 
-      {/* Minimal Signoff / Contact line */}
-      <footer className="lx-about-foot">
-        <button type="button" onClick={onOpenContact} className="lx-foot-mail">
-          <Mail size={13} aria-hidden="true" /> {profile.email}
+      {/* Minimal Signoff */}
+      <footer className="ag-about-foot">
+        <button type="button" onClick={onOpenContact} className="ag-foot-mail">
+          <Mail size={13} aria-hidden="true" />
+          <span>{profile.email}</span>
         </button>
-        <span className="text-[10px] text-tk-dim">
-          Ctrl+K launcher · ? keybindings
+        <span className="ag-font-mono ag-text-dim text-[10.5px]">
+          Ctrl+K Quick Search · ? Shortcuts
         </span>
       </footer>
     </div>

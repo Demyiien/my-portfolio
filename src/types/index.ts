@@ -71,6 +71,8 @@ export type WindowKind =
   | 'contact'
   | 'terminal';
 
+export type WindowPhase = 'opening' | 'open' | 'minimizing' | 'closing';
+
 export interface OSWindowState {
   id: string;
   kind: WindowKind;
@@ -85,6 +87,13 @@ export interface OSWindowState {
   zIndex: number;
   minimized: boolean;
   maximized: boolean;
+  phase: WindowPhase;
+  animSeq: number;
+}
+
+export interface StageSize {
+  width: number;
+  height: number;
 }
 
 export type ReadmeSource = 'live' | 'snapshot';

@@ -1,16 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Award, Columns2, Folder, RotateCcw, Search, Terminal, XCircle } from 'lucide-react';
+import { Award, FolderKanban, RotateCcw, Search, Terminal, XCircle } from 'lucide-react';
 import { projects } from '@/data/projects';
 import { certificates } from '@/data/certificates';
-import type { LayoutMode, WindowKind, WorkspaceId } from '@/types';
+import type { WindowKind, WorkspaceId } from '@/types';
 import { AppGlyph, DESKTOP_SHORTCUTS } from './DesktopIcons';
 
 interface Props {
   open: boolean;
-  layoutMode: LayoutMode;
   onClose: () => void;
   onOpenApp: (kind: WindowKind, itemId?: string) => void;
-  onToggleLayout: () => void;
   onSelectWorkspace: (ws: WorkspaceId) => void;
   onCloseAll: () => void;
   onReboot: () => void;
@@ -18,7 +16,7 @@ interface Props {
 
 interface CommandItem {
   id: string;
-  group: 'FILES' | 'PROJECTS' | 'CERTIFICATES' | 'SYSTEM';
+  group: 'APPS' | 'PROJECTS' | 'CERTIFICATES' | 'SYSTEM';
   label: string;
   sub: string;
   keywords: string;
@@ -28,10 +26,8 @@ interface CommandItem {
 
 export default function RofiLauncher({
   open,
-  layoutMode,
   onClose,
   onOpenApp,
-  onToggleLayout,
   onSelectWorkspace,
   onCloseAll,
   onReboot,
@@ -42,9 +38,9 @@ export default function RofiLauncher({
   const [selectedIdx, setSelectedIdx] = useState(0);
 
   const items = useMemo<CommandItem[]>(() => {
-    const fileItems: CommandItem[] = DESKTOP_SHORTCUTS.map((s) => ({
-      id: `file:${s.kind}`,
-      group: 'FILES',
+    const appItems: CommandItem[] = DESKTOP_SHORTCUTS.map((s) => ({
+      id: `app:${s.kind}`,
+      group: 'APPS',
       label: s.label,
       sub: s.meta,
       keywords: `${s.label} ${s.meta} ${s.kind}`,
@@ -74,19 +70,11 @@ export default function RofiLauncher({
 
     const sysItems: CommandItem[] = [
       {
-        id: 'sys:tile',
-        group: 'SYSTEM',
-        label: layoutMode === 'tile' ? 'Switch to Floating WM' : 'Switch to Tiling WM',
-        sub: 'Alt+T',
-        keywords: 'tile float layout wm split',
-        run: onToggleLayout,
-      },
-      {
         id: 'sys:ws1',
         group: 'SYSTEM',
         label: 'Switch to Workspace 1',
         sub: 'Alt+1',
-        keywords: 'workspace 1 ws1',
+        keywords: 'workspace 1 desktop',
         run: () => onSelectWorkspace(1),
       },
       {
@@ -94,7 +82,7 @@ export default function RofiLauncher({
         group: 'SYSTEM',
         label: 'Switch to Workspace 2',
         sub: 'Alt+2',
-        keywords: 'workspace 2 ws2',
+        keywords: 'workspace 2 desktop',
         run: () => onSelectWorkspace(2),
       },
       {
@@ -102,29 +90,29 @@ export default function RofiLauncher({
         group: 'SYSTEM',
         label: 'Switch to Workspace 3',
         sub: 'Alt+3',
-        keywords: 'workspace 3 ws3',
+        keywords: 'workspace 3 desktop',
         run: () => onSelectWorkspace(3),
       },
       {
         id: 'sys:closeall',
         group: 'SYSTEM',
-        label: 'Close all windows on workspace',
-        sub: 'clear desktop',
-        keywords: 'close clear desktop hide',
+        label: 'Close all open windows',
+        sub: 'show home',
+        keywords: 'close clear home desktop hide',
         run: onCloseAll,
       },
       {
         id: 'sys:reboot',
         group: 'SYSTEM',
-        label: 'Reboot session',
-        sub: 'replay systemd boot',
-        keywords: 'reboot restart boot',
+        label: 'Power cycle display',
+        sub: 'replay CRT startup',
+        keywords: 'reboot restart power boot',
         run: onReboot,
       },
     ];
 
-    return [...fileItems, ...projectItems, ...certItems, ...sysItems];
-  }, [layoutMode, onCloseAll, onOpenApp, onReboot, onSelectWorkspace, onToggleLayout]);
+    return [...appItems, ...projectItems, ...certItems, ...sysItems];
+  }, [onCloseAll, onOpenApp, onReboot, onSelectWorkspace]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -195,15 +183,15 @@ export default function RofiLauncher({
   return (
     <dialog
       ref={dialogRef}
-      aria-labelledby="rofi-heading"
+      aria-labelledby="palette-heading"
       {...({ closedby: 'any' } as Record<string, string>)}
       className="os-dialog os-rofi"
     >
       <div className="os-rofi-head">
-        <h1 id="rofi-heading" className="sr-only">
-          Command Launcher
+        <h1 id="palette-heading" className="sr-only">
+          Quick Search
         </h1>
-        <Search size={14} className="shrink-0 text-tk-red" aria-hidden="true" />
+        <Search size={15} className="shrink-0 text-ag-accent" aria-hidden="true" />
         <input
           ref={inputRef}
           type="text"
@@ -223,17 +211,17 @@ export default function RofiLauncher({
               execute(filtered[selectedIdx]);
             }
           }}
-          placeholder="rofi — search files, projects, certificates, commands..."
-          aria-label="Search commands and files"
+          placeholder="Search apps, projects, certificates, or actions..."
+          aria-label="Search apps, projects, certificates, and actions"
           className="os-rofi-input"
           autoFocus
         />
-        <span className="text-[10px] text-tk-dim">ESC</span>
+        <span className="os-kbd">ESC</span>
       </div>
 
-      <div className="os-rofi-list terminal-scroll" role="listbox" aria-label="Launcher results">
+      <div className="os-rofi-list terminal-scroll" role="listbox" aria-label="Search results">
         {filtered.length === 0 ? (
-          <p className="px-4 py-6 text-center text-xs text-tk-dim">No matches for "{query}"</p>
+          <p className="px-4 py-6 text-center text-xs text-ag-muted">No matches for &ldquo;{query}&rdquo;</p>
         ) : (
           filtered.map((item, idx) => {
             const active = idx === selectedIdx;
@@ -250,23 +238,21 @@ export default function RofiLauncher({
               >
                 <span className="os-rofi-icon">
                   {item.kind ? (
-                    <AppGlyph kind={item.kind} size={13} />
-                  ) : item.id === 'sys:tile' ? (
-                    <Columns2 size={13} aria-hidden="true" />
+                    <AppGlyph kind={item.kind} size={14} />
                   ) : item.id === 'sys:reboot' ? (
-                    <RotateCcw size={13} aria-hidden="true" />
+                    <RotateCcw size={14} aria-hidden="true" />
                   ) : item.id === 'sys:closeall' ? (
-                    <XCircle size={13} aria-hidden="true" />
+                    <XCircle size={14} aria-hidden="true" />
                   ) : item.group === 'PROJECTS' ? (
-                    <Folder size={13} aria-hidden="true" />
+                    <FolderKanban size={14} aria-hidden="true" />
                   ) : item.group === 'CERTIFICATES' ? (
-                    <Award size={13} aria-hidden="true" />
+                    <Award size={14} aria-hidden="true" />
                   ) : (
-                    <Terminal size={13} aria-hidden="true" />
+                    <Terminal size={14} aria-hidden="true" />
                   )}
                 </span>
-                <span className="min-w-0 flex-1 truncate text-left">{item.label}</span>
-                <span className="hidden truncate text-[10px] text-tk-dim sm:inline">{item.sub}</span>
+                <span className="min-w-0 flex-1 truncate text-left font-medium">{item.label}</span>
+                <span className="hidden truncate font-mono text-[10px] text-ag-muted sm:inline">{item.sub}</span>
                 <span className="os-rofi-group">{item.group}</span>
               </button>
             );
@@ -276,7 +262,7 @@ export default function RofiLauncher({
 
       <div className="os-rofi-foot">
         <span>↑↓ navigate</span>
-        <span>↵ open</span>
+        <span>↵ launch</span>
         <span className="ml-auto">{filtered.length} entries</span>
       </div>
     </dialog>

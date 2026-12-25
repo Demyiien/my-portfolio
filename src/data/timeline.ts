@@ -51,8 +51,8 @@ export const timeline: TimelineItem[] = [
   {
     hash: '5b11c09',
     date: '2026-05',
-    title: 'CodeChum C Programming 2 & jee.ply',
-    detail: 'Scored 932/950 in CSIT122 C Programming 2 and shipped mobile-first Cebu jeepney routing app for SolutionsFest.',
+    title: 'jee.ply — SolutionsFest Cebu Transit App',
+    detail: 'Shipped a mobile-first Cebu jeepney routing and LTFRB fare calculator built with Leaflet.js and Haversine GIS.',
     target: { kind: 'project', itemId: 'jee-ply' },
   },
   {
@@ -67,7 +67,7 @@ export const timeline: TimelineItem[] = [
     date: '2025-02',
     branch: 'init',
     title: 'CIT-U × MIT AI Seminar & Foundations',
-    detail: 'Attended CIT-U / UNILAB "AI for Higher Education" led by MIT speakers; earned CodeChum C & Python certifications.',
+    detail: 'Attended CIT-U / UNILAB "AI for Higher Education" featuring interactive sessions and workshops led by MIT speakers.',
     target: { kind: 'certificate', itemId: 'cit-ai-higher-ed' },
   },
 ];

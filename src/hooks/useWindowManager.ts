@@ -1,17 +1,29 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { getProject } from '@/data/projects';
 import { getCertificate } from '@/data/certificates';
-import type { LayoutMode, OSWindowState, WindowKind, WorkspaceId } from '@/types';
+import type { OSWindowState, StageSize, WindowKind, WindowPhase, WorkspaceId } from '@/types';
 
-export const BAR_HEIGHT = 38;
-const DESKTOP_GUTTER_LEFT = 112;
-const WINDOW_MARGIN = 12;
-const TILE_GAP = 8;
+/** Clearance reserved at the bottom of the CRT screen for the bottom dock & curved rim. */
+export const BAR_HEIGHT = 72;
+const WINDOW_MARGIN = 14;
 const MIN_W = 360;
-const MIN_H = 280;
+const MIN_H = 260;
+const ANIM_FALLBACK_MS = 340;
+
+const DEFAULT_STAGE: StageSize = { width: 1180, height: 660 };
+
+function prefersReducedMotion(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
 
 export function windowIdFor(kind: WindowKind, itemId?: string): string {
   return itemId ? `${kind}:${itemId}` : kind;
+}
+
+export function parentKindFor(kind: WindowKind): WindowKind {
+  if (kind === 'project') return 'projects';
+  if (kind === 'certificate') return 'certificates';
+  return kind;
 }
 
 export function hashFor(kind: WindowKind, itemId?: string): string {
@@ -48,48 +60,61 @@ export function parseHash(rawHash: string): { kind: WindowKind; itemId?: string 
     return { kind: 'certificates' };
   }
   if (key === 'contact') return { kind: 'contact' };
-  if (key === 'terminal' || key === 'shell') return { kind: 'terminal' };
+  if (key === 'terminal' || key === 'console' || key === 'shell') return { kind: 'terminal' };
   return null;
 }
 
 function metaFor(kind: WindowKind, itemId?: string): { title: string; path: string; width: number; height: number } {
   switch (kind) {
     case 'about':
-      return { title: 'about_me.txt', path: '~/about_me.txt', width: 920, height: 650 };
+      return { title: 'About Me', path: 'Demyiien / Profile', width: 900, height: 610 };
     case 'projects':
-      return { title: 'projects/', path: '~/projects', width: 980, height: 640 };
+      return { title: 'Projects', path: 'Workspace / Projects', width: 960, height: 600 };
     case 'project': {
       const p = itemId ? getProject(itemId) : undefined;
-      const name = p?.name ?? itemId ?? 'project';
-      return { title: `${name}.md`, path: `~/projects/${name}`, width: 900, height: 650 };
+      const name = p?.name ?? itemId ?? 'Project';
+      return { title: name, path: `Projects / ${name}`, width: 900, height: 610 };
     }
     case 'certificates':
-      return { title: 'certificates/', path: '~/certificates', width: 960, height: 640 };
+      return { title: 'Certificates', path: 'Workspace / Certificates', width: 940, height: 600 };
     case 'certificate': {
       const c = itemId ? getCertificate(itemId) : undefined;
-      const label = c?.shortName ?? itemId ?? 'certificate';
-      return { title: label, path: `~/certificates/${c?.id ?? itemId ?? ''}`, width: 860, height: 640 };
+      const label = c?.shortName ?? itemId ?? 'Certificate';
+      return { title: label, path: `Certificates / ${label}`, width: 860, height: 600 };
     }
     case 'contact':
-      return { title: 'contact.sh', path: '~/contact.sh', width: 540, height: 530 };
+      return { title: 'Contact', path: 'Demyiien / Contact', width: 540, height: 520 };
     case 'terminal':
-      return { title: 'terminal', path: '~/bin/dsh', width: 700, height: 460 };
+      return { title: 'Console', path: 'System / Console', width: 700, height: 450 };
   }
 }
 
-function computeRect(width: number, height: number, cascadeIndex: number) {
-  const vw = typeof window !== 'undefined' ? window.innerWidth : 1440;
-  const vh = typeof window !== 'undefined' ? window.innerHeight : 900;
-  const availW = Math.max(MIN_W, vw - DESKTOP_GUTTER_LEFT - WINDOW_MARGIN * 2);
-  const availH = Math.max(MIN_H, vh - BAR_HEIGHT - WINDOW_MARGIN * 2);
+function computeRect(width: number, height: number, cascadeIndex: number, stage: StageSize) {
+  const availW = Math.max(MIN_W, stage.width - WINDOW_MARGIN * 2);
+  const availH = Math.max(MIN_H, stage.height - WINDOW_MARGIN * 2);
   const w = Math.min(width, availW);
   const h = Math.min(height, availH);
-  const step = (cascadeIndex % 6) * 26;
-  const baseX = Math.max(DESKTOP_GUTTER_LEFT, Math.round(DESKTOP_GUTTER_LEFT + (availW - w) / 2) - 18);
-  const baseY = Math.max(WINDOW_MARGIN, Math.round((availH - h) / 2) - 8);
-  const x = Math.min(Math.max(DESKTOP_GUTTER_LEFT, baseX + step), Math.max(DESKTOP_GUTTER_LEFT, vw - w - WINDOW_MARGIN));
-  const y = Math.min(Math.max(WINDOW_MARGIN, baseY + step), Math.max(WINDOW_MARGIN, vh - BAR_HEIGHT - h - WINDOW_MARGIN));
+  const step = (cascadeIndex % 5) * 22;
+  const centeredX = Math.max(WINDOW_MARGIN, Math.round((stage.width - w) / 2) - 12);
+  const centeredY = Math.max(WINDOW_MARGIN, Math.round((stage.height - h) / 2) - 8);
+  const maxX = Math.max(WINDOW_MARGIN, stage.width - w - WINDOW_MARGIN);
+  const maxY = Math.max(WINDOW_MARGIN, stage.height - h - WINDOW_MARGIN);
+  const x = Math.min(Math.max(WINDOW_MARGIN, centeredX + step), maxX);
+  const y = Math.min(Math.max(WINDOW_MARGIN, centeredY + step), maxY);
   return { x, y, width: w, height: h };
+}
+
+function clampRectToStage(
+  win: OSWindowState,
+  stage: StageSize,
+): { x: number; y: number; width: number; height: number } {
+  const maxW = Math.max(MIN_W, stage.width - WINDOW_MARGIN * 2);
+  const maxH = Math.max(MIN_H, stage.height - WINDOW_MARGIN * 2);
+  const width = Math.min(win.width, maxW);
+  const height = Math.min(win.height, maxH);
+  const x = Math.min(Math.max(8, win.x), Math.max(8, stage.width - Math.min(width, 140)));
+  const y = Math.min(Math.max(8, win.y), Math.max(8, stage.height - 44));
+  return { x, y, width, height };
 }
 
 function createWindow(
@@ -98,9 +123,10 @@ function createWindow(
   workspace: WorkspaceId,
   zIndex: number,
   cascadeIndex: number,
+  stage: StageSize,
 ): OSWindowState {
   const meta = metaFor(kind, itemId);
-  const rect = computeRect(meta.width, meta.height, cascadeIndex);
+  const rect = computeRect(meta.width, meta.height, cascadeIndex, stage);
   return {
     id: windowIdFor(kind, itemId),
     kind,
@@ -112,82 +138,44 @@ function createWindow(
     zIndex,
     minimized: false,
     maximized: false,
+    phase: prefersReducedMotion() ? 'open' : 'opening',
+    animSeq: 1,
   };
 }
 
-/** Master-stack / grid BSP tiling layout for all visible windows on the active workspace. */
-export function computeTiledRects(
-  visible: OSWindowState[],
-  vw: number,
-  vh: number,
-): Record<string, { x: number; y: number; width: number; height: number }> {
-  const rects: Record<string, { x: number; y: number; width: number; height: number }> = {};
-  const count = visible.length;
-  if (count === 0) return rects;
-
-  const left = DESKTOP_GUTTER_LEFT;
-  const top = TILE_GAP;
-  const totalW = Math.max(MIN_W, vw - left - TILE_GAP);
-  const totalH = Math.max(MIN_H, vh - BAR_HEIGHT - TILE_GAP * 2);
-
-  if (count === 1) {
-    rects[visible[0].id] = { x: left, y: top, width: totalW, height: totalH };
-    return rects;
-  }
-
-  if (count === 2) {
-    const w1 = Math.round((totalW - TILE_GAP) * 0.54);
-    const w2 = totalW - TILE_GAP - w1;
-    rects[visible[0].id] = { x: left, y: top, width: w1, height: totalH };
-    rects[visible[1].id] = { x: left + w1 + TILE_GAP, y: top, width: w2, height: totalH };
-    return rects;
-  }
-
-  if (count === 3) {
-    const masterW = Math.round((totalW - TILE_GAP) * 0.54);
-    const stackW = totalW - TILE_GAP - masterW;
-    const h1 = Math.round((totalH - TILE_GAP) / 2);
-    const h2 = totalH - TILE_GAP - h1;
-    rects[visible[0].id] = { x: left, y: top, width: masterW, height: totalH };
-    rects[visible[1].id] = { x: left + masterW + TILE_GAP, y: top, width: stackW, height: h1 };
-    rects[visible[2].id] = { x: left + masterW + TILE_GAP, y: top + h1 + TILE_GAP, width: stackW, height: h2 };
-    return rects;
-  }
-
-  // 4+ windows: crisp 2-column grid
-  const cols = 2;
-  const rows = Math.ceil(count / cols);
-  const cellW = Math.floor((totalW - TILE_GAP * (cols - 1)) / cols);
-  const cellH = Math.floor((totalH - TILE_GAP * (rows - 1)) / rows);
-  visible.forEach((w, i) => {
-    const r = Math.floor(i / cols);
-    const c = i % cols;
-    const isLastOdd = i === count - 1 && count % 2 === 1;
-    rects[w.id] = {
-      x: left + c * (cellW + TILE_GAP),
-      y: top + r * (cellH + TILE_GAP),
-      width: isLastOdd ? totalW : cellW,
-      height: cellH,
-    };
-  });
-  return rects;
+function isInteractiveVisible(w: OSWindowState): boolean {
+  return !w.minimized && w.phase !== 'minimizing' && w.phase !== 'closing';
 }
 
-export function useWindowManager() {
+export function useWindowManager(stageRef?: RefObject<HTMLElement | null>) {
   const zCounter = useRef(12);
   const cascadeCounter = useRef(0);
+  const stageSizeRef = useRef<StageSize>(DEFAULT_STAGE);
+  const fallbackTimersRef = useRef<Map<string, number>>(new Map());
   const [workspace, setWorkspaceState] = useState<WorkspaceId>(1);
-  const [layoutMode, setLayoutMode] = useState<LayoutMode>('float');
-  const [viewport, setViewport] = useState(() => ({
-    w: typeof window !== 'undefined' ? window.innerWidth : 1440,
-    h: typeof window !== 'undefined' ? window.innerHeight : 900,
-  }));
+  const [stageSize, setStageSize] = useState<StageSize>(DEFAULT_STAGE);
 
+  // Land directly on the Tablet Home Screen unless a deep-link hash is present.
   const [windows, setWindows] = useState<OSWindowState[]>(() => {
     const target = typeof window !== 'undefined' ? parseHash(window.location.hash) : null;
-    const initial = target ?? { kind: 'about' as WindowKind };
-    return [createWindow(initial.kind, initial.itemId, 1, zCounter.current++, cascadeCounter.current++)];
+    if (!target) return [];
+    return [createWindow(target.kind, target.itemId, 1, zCounter.current++, cascadeCounter.current++, DEFAULT_STAGE)];
   });
+
+  const clearFallbackTimer = useCallback((id: string) => {
+    const existing = fallbackTimersRef.current.get(id);
+    if (existing !== undefined) {
+      window.clearTimeout(existing);
+      fallbackTimersRef.current.delete(id);
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      fallbackTimersRef.current.forEach((timerId) => window.clearTimeout(timerId));
+      fallbackTimersRef.current.clear();
+    };
+  }, []);
 
   const syncHash = useCallback((win: OSWindowState | null) => {
     if (typeof window === 'undefined') return;
@@ -198,10 +186,40 @@ export function useWindowManager() {
   }, []);
 
   const topVisibleOn = useCallback((list: OSWindowState[], ws: WorkspaceId): OSWindowState | null => {
-    const visible = list.filter((w) => w.workspace === ws && !w.minimized);
+    const visible = list.filter((w) => w.workspace === ws && isInteractiveVisible(w));
     if (!visible.length) return null;
     return visible.reduce((a, b) => (b.zIndex > a.zIndex ? b : a));
   }, []);
+
+  const finishAnimation = useCallback(
+    (id: string, expectedPhase: WindowPhase) => {
+      clearFallbackTimer(id);
+      setWindows((prev) => {
+        const target = prev.find((w) => w.id === id);
+        if (!target || target.phase !== expectedPhase) return prev;
+        if (expectedPhase === 'opening') {
+          return prev.map((w) => (w.id === id ? { ...w, phase: 'open' } : w));
+        }
+        if (expectedPhase === 'minimizing') {
+          return prev.map((w) => (w.id === id ? { ...w, minimized: true, phase: 'open' } : w));
+        }
+        if (expectedPhase === 'closing') {
+          return prev.filter((w) => w.id !== id);
+        }
+        return prev;
+      });
+    },
+    [clearFallbackTimer],
+  );
+
+  const scheduleFallback = useCallback(
+    (id: string, phase: 'minimizing' | 'closing') => {
+      clearFallbackTimer(id);
+      const t = window.setTimeout(() => finishAnimation(id, phase), ANIM_FALLBACK_MS);
+      fallbackTimersRef.current.set(id, t);
+    },
+    [clearFallbackTimer, finishAnimation],
+  );
 
   const setWorkspace = useCallback(
     (ws: WorkspaceId) => {
@@ -217,32 +235,49 @@ export function useWindowManager() {
   const openApp = useCallback(
     (kind: WindowKind, itemId?: string, targetWorkspace?: WorkspaceId) => {
       const id = windowIdFor(kind, itemId);
+      const reduced = prefersReducedMotion();
+      clearFallbackTimer(id);
       setWindows((prev) => {
         const nextZ = ++zCounter.current;
         const existing = prev.find((w) => w.id === id);
         if (existing) {
           const ws = targetWorkspace ?? existing.workspace;
           setWorkspaceState(ws);
+          const needsShootOut =
+            !reduced && (existing.minimized || existing.phase === 'minimizing' || existing.phase === 'closing');
+          const nextPhase: WindowPhase = needsShootOut ? 'opening' : 'open';
+          const nextAnimSeq = needsShootOut ? existing.animSeq + 1 : existing.animSeq;
+          const clamped = clampRectToStage(existing, stageSizeRef.current);
           const updated = prev.map((w) =>
-            w.id === id ? { ...w, workspace: ws, minimized: false, zIndex: nextZ } : w,
+            w.id === id
+              ? {
+                  ...w,
+                  ...clamped,
+                  workspace: ws,
+                  minimized: false,
+                  zIndex: nextZ,
+                  phase: nextPhase,
+                  animSeq: nextAnimSeq,
+                }
+              : w,
           );
-          syncHash({ ...existing, workspace: ws, minimized: false, zIndex: nextZ });
+          syncHash({ ...existing, workspace: ws, minimized: false, zIndex: nextZ, phase: nextPhase });
           return updated;
         }
         const ws = targetWorkspace ?? workspace;
-        const win = createWindow(kind, itemId, ws, nextZ, cascadeCounter.current++);
+        const win = createWindow(kind, itemId, ws, nextZ, cascadeCounter.current++, stageSizeRef.current);
         syncHash(win);
         return [...prev, win];
       });
     },
-    [syncHash, workspace],
+    [clearFallbackTimer, syncHash, workspace],
   );
 
   const focusWindow = useCallback(
     (id: string) => {
       setWindows((prev) => {
         const target = prev.find((w) => w.id === id);
-        if (!target) return prev;
+        if (!target || target.phase === 'closing' || target.phase === 'minimizing') return prev;
         const top = topVisibleOn(prev, target.workspace);
         if (top?.id === id && !target.minimized) return prev;
         const nextZ = ++zCounter.current;
@@ -256,54 +291,93 @@ export function useWindowManager() {
 
   const closeWindow = useCallback(
     (id: string) => {
+      const reduced = prefersReducedMotion();
       setWindows((prev) => {
         const target = prev.find((w) => w.id === id);
-        const ws = target?.workspace ?? workspace;
-        const next = prev.filter((w) => w.id !== id);
+        if (!target) return prev;
+        const ws = target.workspace;
+        if (reduced || target.minimized) {
+          clearFallbackTimer(id);
+          const next = prev.filter((w) => w.id !== id);
+          syncHash(topVisibleOn(next, ws));
+          return next;
+        }
+        const next = prev.map((w) => (w.id === id ? { ...w, phase: 'closing' as const } : w));
         syncHash(topVisibleOn(next, ws));
+        scheduleFallback(id, 'closing');
         return next;
       });
     },
-    [syncHash, topVisibleOn, workspace],
+    [clearFallbackTimer, scheduleFallback, syncHash, topVisibleOn],
+  );
+
+  const minimizeWindow = useCallback(
+    (id: string) => {
+      const reduced = prefersReducedMotion();
+      setWindows((prev) => {
+        const target = prev.find((w) => w.id === id);
+        if (!target || target.minimized || target.phase === 'closing') return prev;
+        const ws = target.workspace;
+        if (reduced) {
+          clearFallbackTimer(id);
+          const next = prev.map((w) => (w.id === id ? { ...w, minimized: true, phase: 'open' as const } : w));
+          syncHash(topVisibleOn(next, ws));
+          return next;
+        }
+        const next = prev.map((w) => (w.id === id ? { ...w, phase: 'minimizing' as const } : w));
+        syncHash(topVisibleOn(next, ws));
+        scheduleFallback(id, 'minimizing');
+        return next;
+      });
+    },
+    [clearFallbackTimer, scheduleFallback, syncHash, topVisibleOn],
   );
 
   const toggleMinimize = useCallback(
     (id: string) => {
+      const reduced = prefersReducedMotion();
       setWindows((prev) => {
         const target = prev.find((w) => w.id === id);
-        if (!target) return prev;
+        if (!target || target.phase === 'closing') return prev;
         const top = topVisibleOn(prev, target.workspace);
-        if (target.minimized || top?.id !== id) {
+        if (target.minimized || target.phase === 'minimizing') {
+          clearFallbackTimer(id);
+          const nextZ = ++zCounter.current;
+          const nextPhase: WindowPhase = reduced ? 'open' : 'opening';
+          const next = prev.map((w) =>
+            w.id === id
+              ? { ...w, minimized: false, zIndex: nextZ, phase: nextPhase, animSeq: w.animSeq + 1 }
+              : w,
+          );
+          syncHash({ ...target, minimized: false, zIndex: nextZ, phase: nextPhase });
+          return next;
+        }
+        if (top?.id !== id) {
           const nextZ = ++zCounter.current;
           const next = prev.map((w) => (w.id === id ? { ...w, minimized: false, zIndex: nextZ } : w));
           syncHash({ ...target, minimized: false, zIndex: nextZ });
           return next;
         }
-        const next = prev.map((w) => (w.id === id ? { ...w, minimized: true } : w));
+        if (reduced) {
+          const next = prev.map((w) => (w.id === id ? { ...w, minimized: true, phase: 'open' as const } : w));
+          syncHash(topVisibleOn(next, target.workspace));
+          return next;
+        }
+        const next = prev.map((w) => (w.id === id ? { ...w, phase: 'minimizing' as const } : w));
         syncHash(topVisibleOn(next, target.workspace));
+        scheduleFallback(id, 'minimizing');
         return next;
       });
     },
-    [syncHash, topVisibleOn],
-  );
-
-  const minimizeWindow = useCallback(
-    (id: string) => {
-      setWindows((prev) => {
-        const target = prev.find((w) => w.id === id);
-        const ws = target?.workspace ?? workspace;
-        const next = prev.map((w) => (w.id === id ? { ...w, minimized: true } : w));
-        syncHash(topVisibleOn(next, ws));
-        return next;
-      });
-    },
-    [syncHash, topVisibleOn, workspace],
+    [clearFallbackTimer, scheduleFallback, syncHash, topVisibleOn],
   );
 
   const toggleMaximize = useCallback((id: string) => {
     setWindows((prev) => {
       const nextZ = ++zCounter.current;
-      return prev.map((w) => (w.id === id ? { ...w, maximized: !w.maximized, minimized: false, zIndex: nextZ } : w));
+      return prev.map((w) =>
+        w.id === id ? { ...w, maximized: !w.maximized, minimized: false, zIndex: nextZ } : w,
+      );
     });
   }, []);
 
@@ -326,19 +400,33 @@ export function useWindowManager() {
     [syncHash, topVisibleOn, workspace],
   );
 
-  const toggleLayoutMode = useCallback(() => {
-    setLayoutMode((m) => (m === 'float' ? 'tile' : 'float'));
-  }, []);
-
   const minimizeAll = useCallback(() => {
-    setWindows((prev) => prev.map((w) => (w.workspace === workspace ? { ...w, minimized: true } : w)));
+    const reduced = prefersReducedMotion();
+    setWindows((prev) =>
+      prev.map((w) => {
+        if (w.workspace !== workspace || w.minimized || w.phase === 'closing') return w;
+        if (reduced) return { ...w, minimized: true, phase: 'open' as const };
+        scheduleFallback(w.id, 'minimizing');
+        return { ...w, phase: 'minimizing' as const };
+      }),
+    );
     syncHash(null);
-  }, [syncHash, workspace]);
+  }, [scheduleFallback, syncHash, workspace]);
 
   const closeAll = useCallback(() => {
-    setWindows((prev) => prev.filter((w) => w.workspace !== workspace));
+    const reduced = prefersReducedMotion();
+    setWindows((prev) => {
+      if (reduced) return prev.filter((w) => w.workspace !== workspace);
+      return prev
+        .filter((w) => !(w.workspace === workspace && w.minimized))
+        .map((w) => {
+          if (w.workspace !== workspace) return w;
+          scheduleFallback(w.id, 'closing');
+          return { ...w, phase: 'closing' as const };
+        });
+    });
     syncHash(null);
-  }, [syncHash, workspace]);
+  }, [scheduleFallback, syncHash, workspace]);
 
   // Listen to browser hashchange for direct links and Back/Forward
   useEffect(() => {
@@ -350,42 +438,65 @@ export function useWindowManager() {
     return () => window.removeEventListener('hashchange', onHash);
   }, [openApp]);
 
-  // Track viewport size and keep floating windows reachable
+  // Measure the CRT screen stage via ResizeObserver (never escaping the CRT viewport)
   useEffect(() => {
-    const onResize = () => {
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      setViewport({ w: vw, h: vh });
+    const el = stageRef?.current;
+    const applySize = (w: number, h: number) => {
+      if (w < 120 || h < 120) return;
+      const next: StageSize = { width: Math.round(w), height: Math.round(h) };
+      if (next.width === stageSizeRef.current.width && next.height === stageSizeRef.current.height) return;
+      stageSizeRef.current = next;
+      setStageSize(next);
       setWindows((prev) =>
-        prev.map((w) => {
-          const width = Math.min(w.width, Math.max(MIN_W, vw - 24));
-          const height = Math.min(w.height, Math.max(MIN_H, vh - BAR_HEIGHT - 24));
-          const x = Math.min(Math.max(8, w.x), Math.max(8, vw - 120));
-          const y = Math.min(Math.max(8, w.y), Math.max(8, vh - BAR_HEIGHT - 44));
-          return { ...w, x, y, width, height };
-        }),
+        prev.map((win) => ({
+          ...win,
+          ...clampRectToStage(win, next),
+        })),
       );
+    };
+
+    if (el) {
+      applySize(el.clientWidth, el.clientHeight);
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver((entries) => {
+          for (const entry of entries) {
+            const box = entry.contentRect;
+            applySize(box.width, box.height);
+          }
+        });
+        ro.observe(el);
+        return () => ro.disconnect();
+      }
+    }
+
+    const onResize = () => {
+      if (stageRef?.current) {
+        applySize(stageRef.current.clientWidth, stageRef.current.clientHeight);
+      } else {
+        applySize(window.innerWidth, Math.max(MIN_H, window.innerHeight - BAR_HEIGHT));
+      }
     };
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
-  }, []);
+  }, [stageRef]);
 
   const workspaceWindows = useMemo(() => windows.filter((w) => w.workspace === workspace), [windows, workspace]);
+  const dockWindows = useMemo(
+    () => workspaceWindows.filter((w) => w.phase !== 'closing'),
+    [workspaceWindows],
+  );
   const visibleWorkspaceWindows = useMemo(
-    () => workspaceWindows.filter((w) => !w.minimized),
+    () => workspaceWindows.filter(isInteractiveVisible),
     [workspaceWindows],
   );
   const activeWindow = topVisibleOn(windows, workspace);
   const hasMaximized = visibleWorkspaceWindows.some((w) => w.maximized);
 
-  const tiledRects = useMemo(
-    () => (layoutMode === 'tile' ? computeTiledRects(visibleWorkspaceWindows, viewport.w, viewport.h) : {}),
-    [layoutMode, visibleWorkspaceWindows, viewport.w, viewport.h],
-  );
-
   const workspaceCounts = useMemo(() => {
     const counts: Record<WorkspaceId, number> = { 1: 0, 2: 0, 3: 0 };
-    for (const w of windows) counts[w.workspace]++;
+    for (const w of windows) {
+      if (w.phase !== 'closing') counts[w.workspace]++;
+    }
     return counts;
   }, [windows]);
 
@@ -393,15 +504,14 @@ export function useWindowManager() {
     windows,
     workspace,
     workspaceWindows,
+    dockWindows,
     workspaceCounts,
-    layoutMode,
-    tiledRects,
+    stageSize,
     hasMaximized,
+    hasVisibleWindows: visibleWorkspaceWindows.length > 0,
     activeWindowId: activeWindow?.id ?? null,
     activeWindow,
     setWorkspace,
-    setLayoutMode,
-    toggleLayoutMode,
     openApp,
     focusWindow,
     closeWindow,
@@ -413,5 +523,6 @@ export function useWindowManager() {
     moveWindowToWorkspace,
     minimizeAll,
     closeAll,
+    finishAnimation,
   };
 }

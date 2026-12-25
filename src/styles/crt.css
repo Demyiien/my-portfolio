@@ -1,0 +1,910 @@
+/* ==========================================================================
+   Stark HUD Emerald · Aged Vintage Beige Sculpted 3D CRT Monitor Bezel,
+   Convex Fisheye Curved Tube, Dot-Matrix Phosphor Halation & 60fps 3D Wallpaper
+   Owned by @scene-3d — strictly scoped to .crt-* and .ag-* classes.
+   60fps rules: GPU transform/opacity only, zero blur/blend repaint passes,
+   zero pill radii, zero green LED dots.
+   ========================================================================== */
+
+/* ---------- Mobile Full-Bleed Bypass (< 768px / isMobile) ---------- */
+
+.crt-mobile-root {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--ag-bg, #040A08);
+  color: var(--ag-text, #E3F2EC);
+}
+
+/* ---------- Desktop Aged Yellowed Vintage 80s/90s Beige CRT Housing ---------- */
+
+.crt-room {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(12px, 2.2dvh, 22px) clamp(18px, 2.4vw, 34px) clamp(20px, 3dvh, 28px);
+  perspective: 1650px;
+  perspective-origin: 50% 48%;
+  /* Sun-yellowed weathered vintage beige/putty ABS monitor shell */
+  background:
+    radial-gradient(ellipse 68% 58% at 18% 14%, rgba(235, 224, 192, 0.42) 0%, transparent 60%),
+    radial-gradient(ellipse 64% 56% at 84% 82%, rgba(164, 149, 114, 0.45) 0%, transparent 62%),
+    linear-gradient(
+      168deg,
+      #DDD3B6 0%,
+      #D2C7A8 28%,
+      #C9BC9B 64%,
+      #B9AC8B 100%
+    );
+  color: var(--ag-text, #E3F2EC);
+  isolation: isolate;
+}
+
+/* Tactile weathered matte ABS plastic grain + subtle sun-yellowing patina */
+.crt-housing-grain {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.42;
+  background-image:
+    radial-gradient(rgba(255, 250, 234, 0.28) 0.5px, transparent 0.5px),
+    radial-gradient(rgba(74, 64, 44, 0.22) 0.5px, transparent 0.5px),
+    radial-gradient(ellipse 46% 36% at 78% 18%, rgba(196, 177, 128, 0.34) 0%, transparent 70%),
+    radial-gradient(ellipse 42% 40% at 22% 86%, rgba(182, 165, 120, 0.30) 0%, transparent 72%);
+  background-size: 4px 4px, 4px 4px, 100% 100%, 100% 100%;
+  background-position: 0 0, 2px 2px, 0 0, 0 0;
+  contain: strict;
+}
+
+/* Subtle emerald phosphor light cast outward onto the yellowed beige surround */
+.crt-housing-glow {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(
+      ellipse 80% 74% at 50% 49%,
+      rgba(var(--ag-accent-rgb, 61, 245, 160), 0.14) 0%,
+      rgba(var(--ag-accent-2-rgb, 111, 224, 214), 0.06) 54%,
+      rgba(94, 85, 64, 0.28) 100%
+    );
+  contain: strict;
+}
+
+/* Mouse-driven 3D camera parallax rig holding the molded beige bezel & convex tube */
+.crt-rig {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  isolation: isolate;
+}
+
+/* Thick beveled 3D recessed vintage beige/taupe inner monitor bezel */
+.crt-bezel-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: clamp(13px, 2.2dvh, 22px) clamp(17px, 2.3vw, 32px);
+  border-radius: 26px;
+  /* Warm aged putty-to-umber inward-sloping molded bezel walls */
+  background:
+    linear-gradient(
+      180deg,
+      #8A7E62 0%,
+      #776C53 16%,
+      #8B7F63 50%,
+      #A49778 84%,
+      #BDB08E 100%
+    );
+  border: 1px solid rgba(94, 85, 64, 0.65);
+  box-shadow:
+    0 0 0 2px #8C8063,
+    0 0 0 3px rgba(242, 235, 212, 0.58),
+    0 12px 30px rgba(46, 39, 26, 0.42),
+    inset 0 6px 14px rgba(42, 36, 24, 0.62),
+    inset 0 -4px 10px rgba(235, 226, 198, 0.26),
+    inset 10px 0 18px rgba(42, 36, 24, 0.46),
+    inset -10px 0 18px rgba(42, 36, 24, 0.46);
+  overflow: hidden;
+}
+
+/* Sloped inner beige bezel walls catching emerald phosphor screen bounce */
+.crt-bezel-sheen {
+  pointer-events: none;
+  position: absolute;
+  z-index: 1;
+}
+
+.crt-bezel-sheen-left {
+  top: 2%;
+  bottom: 2%;
+  left: 0;
+  width: clamp(18px, 2.6vw, 36px);
+  background:
+    linear-gradient(
+      to right,
+      rgba(94, 85, 64, 0.85) 0%,
+      rgba(138, 128, 100, 0.65) 26%,
+      rgba(116, 168, 134, 0.56) 54%,
+      rgba(var(--ag-accent-rgb, 61, 245, 160), 0.34) 72%,
+      rgba(48, 44, 34, 0.88) 92%,
+      rgba(12, 14, 12, 0.96) 100%
+    );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.42) 14%,
+    #000 34%,
+    #000 66%,
+    rgba(0, 0, 0, 0.42) 86%,
+    transparent 100%
+  );
+}
+
+.crt-bezel-sheen-right {
+  top: 2%;
+  bottom: 2%;
+  right: 0;
+  width: clamp(18px, 2.6vw, 36px);
+  background:
+    linear-gradient(
+      to left,
+      rgba(94, 85, 64, 0.85) 0%,
+      rgba(138, 128, 100, 0.65) 26%,
+      rgba(116, 168, 134, 0.56) 54%,
+      rgba(var(--ag-accent-rgb, 61, 245, 160), 0.34) 72%,
+      rgba(48, 44, 34, 0.88) 92%,
+      rgba(12, 14, 12, 0.96) 100%
+    );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.42) 14%,
+    #000 34%,
+    #000 66%,
+    rgba(0, 0, 0, 0.42) 86%,
+    transparent 100%
+  );
+}
+
+/* Deep recessed top overhang umber shadow + lower warm putty catchlight with emerald bounce */
+.crt-bezel-sheen-top {
+  top: 0;
+  left: 3%;
+  right: 3%;
+  height: clamp(14px, 2.3dvh, 24px);
+  background:
+    linear-gradient(
+      to bottom,
+      rgba(56, 49, 36, 0.82) 0%,
+      rgba(82, 74, 56, 0.62) 48%,
+      rgba(var(--ag-accent-rgb, 61, 245, 160), 0.14) 78%,
+      rgba(14, 16, 14, 0.94) 100%
+    );
+}
+
+.crt-bezel-sheen-bottom {
+  bottom: 0;
+  left: 3%;
+  right: 3%;
+  height: clamp(14px, 2.3dvh, 24px);
+  background:
+    linear-gradient(
+      to top,
+      rgba(222, 212, 182, 0.45) 0%,
+      rgba(162, 154, 124, 0.45) 36%,
+      rgba(var(--ag-accent-rgb, 61, 245, 160), 0.24) 68%,
+      rgba(16, 18, 16, 0.94) 100%
+    );
+}
+
+/* Deep matte black rubber tube shock-gasket hugging the convex glass CRT */
+.crt-tube-recess {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  padding: clamp(5px, 0.75dvh, 8px) clamp(6px, 0.75vw, 10px);
+  border-radius: 24px;
+  background: #070908;
+  box-shadow:
+    0 0 0 1px rgba(42, 36, 24, 0.92),
+    inset 0 5px 14px rgba(0, 0, 0, 0.98),
+    inset 0 -4px 12px rgba(0, 0, 0, 0.96),
+    inset 6px 0 14px rgba(0, 0, 0, 0.96),
+    inset -6px 0 14px rgba(0, 0, 0, 0.96);
+}
+
+/* Convex Curved CRT Glass Viewport */
+.crt-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--ag-bg, #040A08);
+  box-shadow:
+    0 0 26px rgba(var(--ag-accent-rgb, 61, 245, 160), 0.16),
+    0 0 46px rgba(var(--ag-accent-2-rgb, 111, 224, 214), 0.08);
+  isolation: isolate;
+}
+
+/* Interactive OS Viewport container — full-bleed relative container inside convex tube */
+.crt-screen-content {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  z-index: 1;
+}
+
+/* Debossed retro monitor stamp molded into the bottom aged-beige outer bezel */
+.crt-stamp {
+  pointer-events: none;
+  position: absolute;
+  bottom: clamp(3px, 0.6dvh, 7px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  font-family: var(--ag-font-mono, "JetBrains Mono", ui-monospace, monospace);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #6E644C;
+  text-shadow:
+    0 1px 0 rgba(242, 235, 212, 0.62),
+    0 -1px 0 rgba(62, 54, 38, 0.42);
+  user-select: none;
+  white-space: nowrap;
+}
+
+/* ---------- Always-On Convex Fisheye Glass, Dot-Matrix Phosphor & Halation ---------- */
+
+.crt-fx-layer {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 65;
+  overflow: hidden;
+  contain: layout style paint;
+}
+
+/* Staggered hexagonal phosphor triad dot-matrix shadow mask (GPU-cached 6x6 SVG tile) */
+.crt-phosphor-mesh {
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6' viewBox='0 0 6 6'%3E%3Crect width='6' height='6' fill='rgba(1,5,3,0.16)'/%3E%3Ccircle cx='1.5' cy='1.5' r='1.05' fill='rgba(61,245,160,0.16)'/%3E%3Ccircle cx='4.5' cy='1.5' r='1.05' fill='rgba(111,224,214,0.13)'/%3E%3Ccircle cx='3' cy='4.5' r='1.05' fill='rgba(61,245,160,0.16)'/%3E%3Ccircle cx='0' cy='4.5' r='1.05' fill='rgba(111,224,214,0.13)'/%3E%3Ccircle cx='6' cy='4.5' r='1.05' fill='rgba(111,224,214,0.13)'/%3E%3C/svg%3E");
+  background-size: 6px 6px;
+  opacity: 0.62;
+}
+
+/* Crisp fine horizontal CRT raster scanlines */
+.crt-scanlines {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(1, 5, 3, 0.28) 0px,
+      rgba(1, 5, 3, 0.28) 1px,
+      rgba(var(--ag-accent-rgb, 61, 245, 160), 0.028) 1px,
+      transparent 2px,
+      transparent 3px
+    );
+  opacity: 0.78;
+}
+
+/* Bowed convex fisheye dome mesh lines & curved upper glass specular arch */
+.crt-fisheye-mesh-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.95;
+}
+
+/* Lush cyan-emerald phosphor halation glow & center spherical proximity boost */
+.crt-phosphor-bloom {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 56% 52% at 50% 48%,
+      rgba(var(--ag-accent-2-rgb, 111, 224, 214), 0.085) 0%,
+      rgba(var(--ag-accent-rgb, 61, 245, 160), 0.055) 38%,
+      rgba(var(--ag-accent-rgb, 61, 245, 160), 0.018) 64%,
+      transparent 84%
+    );
+}
+
+/* Spherical convex dome lighting — bright center apex receding into heavy curved edges/corners */
+.crt-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 78% 74% at 50% 49%,
+      transparent 48%,
+      rgba(2, 7, 5, 0.28) 72%,
+      rgba(1, 4, 3, 0.64) 88%,
+      rgba(0, 2, 1, 0.94) 100%
+    );
+  box-shadow:
+    inset 0 0 58px rgba(0, 0, 0, 0.78),
+    inset 0 22px 36px rgba(0, 0, 0, 0.44),
+    inset 0 -22px 36px rgba(0, 0, 0, 0.48),
+    inset 26px 0 38px rgba(0, 0, 0, 0.42),
+    inset -26px 0 38px rgba(0, 0, 0, 0.42);
+}
+
+/* Curved spherical glass dome reflection (shifts with inverse glass-thickness parallax) */
+.crt-glass-glare {
+  position: absolute;
+  inset: -8%;
+  background:
+    radial-gradient(
+      ellipse 54% 32% at 32% 14%,
+      rgba(227, 242, 236, 0.095) 0%,
+      rgba(var(--ag-accent-2-rgb, 111, 224, 214), 0.04) 44%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 34% 24% at 72% 84%,
+      rgba(var(--ag-accent-rgb, 61, 245, 160), 0.045) 0%,
+      transparent 70%
+    ),
+    linear-gradient(
+      132deg,
+      rgba(227, 242, 236, 0.045) 0%,
+      transparent 28%,
+      transparent 78%,
+      rgba(var(--ag-accent-2-rgb, 111, 224, 214), 0.025) 100%
+    );
+  opacity: 0.9;
+}
+
+/* Barrel-curved outer CRT tube silhouette gasket overlay (true bowed convex edges!) */
+.crt-barrel-frame-svg {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 68;
+}
+
+/* Periodic authentic horizontal screen-tearing / sync-jitter glitch pulse */
+.crt-tear-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.crt-tear-band {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.crt-tear-band-a {
+  background:
+    linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgba(var(--ag-accent-2-rgb, 111, 224, 214), 0.34) 2%,
+      rgba(var(--ag-accent-rgb, 61, 245, 160), 0.16) 18%,
+      rgba(4, 10, 8, 0.35) 55%,
+      rgba(var(--ag-accent-rgb, 61, 245, 160), 0.26) 94%,
+      transparent 100%
+    );
+  clip-path: inset(28% 0 67% 0);
+}
+
+.crt-tear-band-b {
+  background:
+    linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgba(var(--ag-accent-rgb, 61, 245, 160), 0.26) 8%,
+      rgba(var(--ag-accent-2-rgb, 111, 224, 214), 0.16) 50%,
+      rgba(227, 242, 236, 0.22) 92%,
+      transparent 100%
+    );
+  clip-path: inset(69% 0 28.5% 0);
+}
+
+.crt-flicker-pulse {
+  position: absolute;
+  inset: 0;
+  background: rgba(var(--ag-accent-rgb, 61, 245, 160), 0.045);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .crt-tear-band-a {
+    animation: crt-tear-pulse-a 9.6s linear -5.5s infinite;
+  }
+  .crt-tear-band-b {
+    animation: crt-tear-pulse-b 9.6s linear -5.5s infinite;
+  }
+  .crt-flicker-pulse {
+    animation: crt-sync-flicker 9.6s linear -5.5s infinite;
+  }
+}
+
+@keyframes crt-tear-pulse-a {
+  0%, 94.8%, 98.2%, 100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+    clip-path: inset(28% 0 67% 0);
+  }
+  95.2% {
+    opacity: 0.76;
+    transform: translate3d(10px, 0, 0);
+    clip-path: inset(24% 0 71% 0);
+  }
+  95.9% {
+    opacity: 0.60;
+    transform: translate3d(-7px, 5px, 0);
+    clip-path: inset(34% 0 62% 0);
+  }
+  96.6% {
+    opacity: 0.82;
+    transform: translate3d(5px, -3px, 0);
+    clip-path: inset(48% 0 49.5% 0);
+  }
+  97.4% {
+    opacity: 0.34;
+    transform: translate3d(-3px, 0, 0);
+    clip-path: inset(56% 0 41.5% 0);
+  }
+}
+
+@keyframes crt-tear-pulse-b {
+  0%, 95.4%, 98.6%, 100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+    clip-path: inset(69% 0 28.5% 0);
+  }
+  96.0% {
+    opacity: 0.70;
+    transform: translate3d(-9px, 0, 0);
+    clip-path: inset(66% 0 31% 0);
+  }
+  96.9% {
+    opacity: 0.54;
+    transform: translate3d(6px, -4px, 0);
+    clip-path: inset(74% 0 23.5% 0);
+  }
+  97.8% {
+    opacity: 0.24;
+    transform: translate3d(-3px, 0, 0);
+    clip-path: inset(61% 0 36.5% 0);
+  }
+}
+
+@keyframes crt-sync-flicker {
+  0%, 95%, 97.6%, 100% { opacity: 0; }
+  95.4% { opacity: 0.82; }
+  96.1% { opacity: 0.2; }
+  96.7% { opacity: 0.62; }
+}
+
+/* ==========================================================================
+   Stark HUD Emerald · 60fps 3D Phosphor Holographic Wallpaper (.ag-*)
+   ========================================================================== */
+
+.ag-wallpaper {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  /* Luminous convex-center cyan-emerald phosphor backdrop receding into dark edges */
+  background:
+    radial-gradient(ellipse 68% 60% at 50% 46%, #0f2c21 0%, #071811 46%, var(--ag-bg, #040A08) 100%);
+  contain: layout style paint;
+}
+
+/* Soft drifting cyan-emerald phosphor halation clouds (pure GPU transform, zero pill radius) */
+.ag-wp-aurora {
+  position: absolute;
+  pointer-events: none;
+}
+
+.ag-wp-aurora-one {
+  top: -22%;
+  left: -8%;
+  width: min(64%, 700px);
+  aspect-ratio: 1;
+  background: radial-gradient(
+    circle,
+    rgba(var(--ag-accent-rgb, 61, 245, 160), 0.16) 0%,
+    rgba(31, 184, 120, 0.06) 44%,
+    transparent 72%
+  );
+}
+
+.ag-wp-aurora-two {
+  bottom: -26%;
+  right: -8%;
+  width: min(60%, 660px);
+  aspect-ratio: 1;
+  background: radial-gradient(
+    circle,
+    rgba(var(--ag-accent-2-rgb, 111, 224, 214), 0.14) 0%,
+    rgba(var(--ag-accent-rgb, 61, 245, 160), 0.05) 48%,
+    transparent 74%
+  );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ag-wp-aurora-one {
+    animation: ag-aurora-drift 22s ease-in-out infinite alternate;
+  }
+  .ag-wp-aurora-two {
+    animation: ag-aurora-drift 28s -10s ease-in-out infinite alternate-reverse;
+  }
+}
+
+@keyframes ag-aurora-drift {
+  from { transform: translate3d(0, 0, 0) scale(1); opacity: 0.70; }
+  to { transform: translate3d(6%, 7%, 0) scale(1.1); opacity: 1; }
+}
+
+/* Crisp retro CRT coordinate micro-grid */
+.ag-wp-microgrid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(var(--ag-accent-rgb, 61, 245, 160), 0.042) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(var(--ag-accent-rgb, 61, 245, 160), 0.042) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse 74% 68% at 50% 46%, #000 18%, transparent 82%);
+}
+
+/* 3D Perspective Retro Vector Horizon Floor Grid */
+.ag-wp-horizon-wrap {
+  position: absolute;
+  left: -18%;
+  right: -18%;
+  bottom: -14%;
+  height: 54%;
+  perspective: 680px;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.85) 36%, #000 100%);
+}
+
+.ag-wp-horizon-grid {
+  position: absolute;
+  inset: -10% 0 0 0;
+  background-image:
+    linear-gradient(to right, rgba(var(--ag-accent-rgb, 61, 245, 160), 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(var(--ag-accent-2-rgb, 111, 224, 214), 0.14) 1px, transparent 1px);
+  background-size: 54px 54px;
+  transform: rotateX(68deg);
+  transform-origin: center top;
+  opacity: 0.56;
+}
+
+/* Interactive CSS 3D Vector Wireframe Stage (pointer-reactive via GPU transform) */
+.ag-wp-3d-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1100px;
+}
+
+.ag-wp-3d-rig {
+  position: relative;
+  width: min(440px, 58vw);
+  height: min(440px, 58vw);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+}
+
+/* Concentric rotating emerald-phosphor HUD vector rings */
+.ag-wp-hud-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.46;
+}
+
+.ag-hud-ring-outer,
+.ag-hud-ring-mid,
+.ag-hud-ring-inner {
+  transform-origin: 200px 200px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ag-hud-ring-outer {
+    animation: ag-spin-cw 46s linear infinite;
+  }
+  .ag-hud-ring-mid {
+    animation: ag-spin-ccw 32s linear infinite;
+  }
+  .ag-hud-ring-inner {
+    animation: ag-spin-cw 22s linear infinite;
+  }
+}
+
+@keyframes ag-spin-cw {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes ag-spin-ccw {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+/* True CSS 3D Floating Phosphor Wireframe Cube */
+.ag-holo-cube {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  transform-style: preserve-3d;
+  transform: rotateX(-22deg) rotateY(36deg);
+}
+
+.ag-holo-face {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(var(--ag-accent-rgb, 61, 245, 160), 0.42);
+  background: linear-gradient(
+    135deg,
+    rgba(var(--ag-accent-rgb, 61, 245, 160), 0.055) 0%,
+    rgba(var(--ag-accent-2-rgb, 111, 224, 214), 0.02) 100%
+  );
+  box-shadow: inset 0 0 20px rgba(var(--ag-accent-rgb, 61, 245, 160), 0.07);
+}
+
+.ag-holo-face-front  { transform: translateZ(56px); }
+.ag-holo-face-back   { transform: rotateY(180deg) translateZ(56px); }
+.ag-holo-face-right  { transform: rotateY(90deg) translateZ(56px); }
+.ag-holo-face-left   { transform: rotateY(-90deg) translateZ(56px); }
+.ag-holo-face-top    { transform: rotateX(90deg) translateZ(56px); }
+.ag-holo-face-bottom { transform: rotateX(-90deg) translateZ(56px); }
+
+/* Nested counter-rotating inner aqua-emerald wireframe crystal */
+.ag-holo-core {
+  position: absolute;
+  inset: 28px;
+  transform-style: preserve-3d;
+  transform: rotateX(45deg) rotateZ(45deg);
+}
+
+.ag-holo-core-face {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(var(--ag-accent-2-rgb, 111, 224, 214), 0.50);
+  background: rgba(var(--ag-accent-2-rgb, 111, 224, 214), 0.05);
+}
+
+.ag-holo-core-front  { transform: translateZ(28px); }
+.ag-holo-core-back   { transform: rotateY(180deg) translateZ(28px); }
+.ag-holo-core-right  { transform: rotateY(90deg) translateZ(28px); }
+.ag-holo-core-left   { transform: rotateY(-90deg) translateZ(28px); }
+.ag-holo-core-top    { transform: rotateX(90deg) translateZ(28px); }
+.ag-holo-core-bottom { transform: rotateX(-90deg) translateZ(28px); }
+
+/* Flanking floating 3D wireframe diamond satellites */
+.ag-holo-shard {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(var(--ag-accent-2-rgb, 111, 224, 214), 0.34);
+  background: rgba(var(--ag-accent-rgb, 61, 245, 160), 0.04);
+  transform-style: preserve-3d;
+}
+
+.ag-holo-shard-a {
+  top: 14%;
+  left: 8%;
+  transform: translateZ(64px) rotate(45deg);
+}
+
+.ag-holo-shard-b {
+  bottom: 16%;
+  right: 10%;
+  width: 26px;
+  height: 26px;
+  border-color: rgba(245, 166, 35, 0.34);
+  transform: translateZ(48px) rotate(45deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ag-holo-cube {
+    animation: ag-cube-tumble 26s linear infinite;
+  }
+  .ag-holo-core {
+    animation: ag-core-spin 16s linear infinite reverse;
+  }
+  .ag-holo-shard-a {
+    animation: ag-shard-float-a 11s ease-in-out infinite alternate;
+  }
+  .ag-holo-shard-b {
+    animation: ag-shard-float-b 13s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes ag-cube-tumble {
+  0%   { transform: rotateX(-20deg) rotateY(0deg) rotateZ(0deg); }
+  50%  { transform: rotateX(24deg) rotateY(180deg) rotateZ(12deg); }
+  100% { transform: rotateX(-20deg) rotateY(360deg) rotateZ(0deg); }
+}
+
+@keyframes ag-core-spin {
+  from { transform: rotateX(35deg) rotateY(0deg) rotateZ(45deg); }
+  to   { transform: rotateX(35deg) rotateY(360deg) rotateZ(45deg); }
+}
+
+@keyframes ag-shard-float-a {
+  from { transform: translate3d(0, -6px, 64px) rotate(45deg); }
+  to   { transform: translate3d(6px, 8px, 84px) rotate(135deg); }
+}
+
+@keyframes ag-shard-float-b {
+  from { transform: translate3d(0, 6px, 48px) rotate(45deg); }
+  to   { transform: translate3d(-8px, -8px, 68px) rotate(-45deg); }
+}
+
+/* Crisp desktop CRT calibration corner brackets inset cleanly inside curved shoulders */
+.ag-wp-reticle {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  opacity: 0.28;
+}
+.ag-wp-reticle-tl {
+  top: 28px;
+  left: 32px;
+  border-top: 1px solid var(--ag-accent, #3DF5A0);
+  border-left: 1px solid var(--ag-accent, #3DF5A0);
+}
+.ag-wp-reticle-tr {
+  top: 28px;
+  right: 32px;
+  border-top: 1px solid var(--ag-accent-2, #6FE0D6);
+  border-right: 1px solid var(--ag-accent-2, #6FE0D6);
+}
+.ag-wp-reticle-bl {
+  bottom: 28px;
+  left: 32px;
+  border-bottom: 1px solid var(--ag-accent-2, #6FE0D6);
+  border-left: 1px solid var(--ag-accent-2, #6FE0D6);
+}
+.ag-wp-reticle-br {
+  bottom: 28px;
+  right: 32px;
+  border-bottom: 1px solid var(--ag-accent, #3DF5A0);
+  border-right: 1px solid var(--ag-accent, #3DF5A0);
+}
+
+/* Simplify 3D cube & corner reticles on narrow/touch screens for clean mobile layout & max FPS */
+@media (max-width: 767px), (hover: none) {
+  .ag-holo-cube,
+  .ag-holo-shard,
+  .ag-wp-horizon-wrap,
+  .ag-wp-reticle {
+    display: none;
+  }
+  .ag-wp-hud-svg {
+    opacity: 0.24;
+  }
+}
+
+/* ==========================================================================
+   Stark HUD Emerald · Zero-Blur Phosphor Cursor Trail & Boxy Reticle (.ag-cursor-*)
+   ========================================================================== */
+
+.ag-cursor-canvas {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  width: 100vw;
+  height: 100vh;
+}
+
+/* Crisp retro CRT targeting reticle (2px corners — zero pills, zero circles) */
+.ag-cursor-ring {
+  pointer-events: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 96;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  border: 1px solid rgba(var(--ag-accent-rgb, 61, 245, 160), 0.58);
+  border-radius: 2px;
+  background: rgba(var(--ag-accent-rgb, 61, 245, 160), 0.035);
+  opacity: 0;
+  translate: -100px -100px;
+  scale: 1;
+  transition:
+    scale 0.2s var(--ag-ease-spring, cubic-bezier(0.22, 1.08, 0.36, 1)),
+    border-color 0.18s ease,
+    opacity 0.14s ease;
+}
+
+.ag-cursor-ring::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px solid transparent;
+  border-top-color: rgba(var(--ag-accent-2-rgb, 111, 224, 214), 0.68);
+  border-bottom-color: rgba(var(--ag-accent-rgb, 61, 245, 160), 0.38);
+  border-radius: 1px;
+  opacity: 0.72;
+  transition: opacity 0.18s ease;
+}
+
+.ag-cursor-ring[data-visible="true"] {
+  opacity: 0.90;
+  will-change: translate, scale, opacity;
+}
+
+.ag-cursor-ring[data-visible="true"][data-hover="true"] {
+  scale: 1.32;
+  border-color: rgba(var(--ag-accent-2-rgb, 111, 224, 214), 0.85);
+}
+
+.ag-cursor-ring[data-hover="true"]::before {
+  opacity: 1;
+}
+
+.ag-cursor-ring[data-pressed="true"] {
+  scale: 0.78;
+  border-color: var(--ag-text, #E3F2EC);
+}
+
+.ag-cursor-ring[data-visible="true"][data-hover="true"][data-pressed="true"] {
+  scale: 0.98;
+}
+
+.ag-cursor-ring[data-text="true"] {
+  opacity: 0;
+}
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce), (max-width: 767px) {
+  .ag-cursor-canvas,
+  .ag-cursor-ring {
+    display: none;
+  }
+}
+
+/* Compact vintage beige bezel adjustments for tighter desktop viewports (768px - 1024px) */
+@media (max-width: 1024px) {
+  .crt-bezel-frame {
+    border-radius: 20px;
+  }
+  .crt-tube-recess {
+    border-radius: 15px;
+  }
+  .crt-screen {
+    border-radius: 11px;
+  }
+}

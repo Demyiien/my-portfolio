@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import CRTStage from '@/components/CRTStage';
 import BootScreen from '@/components/BootScreen';
 import DesktopWallpaper from '@/components/DesktopWallpaper';
 import CursorTrail from '@/components/CursorTrail';
@@ -20,10 +21,10 @@ import { getProject } from '@/data/projects';
 import { getCertificate } from '@/data/certificates';
 import { useInterfaceSound } from '@/hooks/useInterfaceSound';
 import { useClock, useMediaQuery } from '@/hooks/useViewport';
-import { hashFor, parseHash, useWindowManager } from '@/hooks/useWindowManager';
-import type { WindowKind, WorkspaceId } from '@/types';
+import { BAR_HEIGHT, hashFor, parentKindFor, parseHash, useWindowManager } from '@/hooks/useWindowManager';
+import type { OSWindowState, WindowKind, WorkspaceId } from '@/types';
 
-const BOOT_SESSION_KEY = 'demyiien-os-booted';
+const BOOT_SESSION_KEY = 'demyiien-desk-booted';
 
 function shouldBootInitially(): boolean {
   if (typeof window === 'undefined') return false;
@@ -50,10 +51,56 @@ export default function App() {
   const [keysOpen, setKeysOpen] = useState(false);
   const [ctxMenu, setCtxMenu] = useState<{ x: number; y: number } | null>(null);
 
-  // Desktop multi-window manager (workspaces + float/tile + resize)
-  const wm = useWindowManager();
+  const stageRef = useRef<HTMLElement>(null);
+  const desktopRef = useRef<HTMLDivElement>(null);
+  const originMapRef = useRef<Map<string, HTMLElement>>(new Map());
 
-  // Mobile phone-home-screen route
+  // Desktop multi-window manager measured strictly inside the CRT screen stage
+  const wm = useWindowManager(stageRef);
+
+  // Lightweight DOM registry mapping app icons & dock tabs for iOS shoot-out / suck-in origins
+  const registerOrigin = useCallback((key: string, el: HTMLElement | null) => {
+    if (el) originMapRef.current.set(key, el);
+    else originMapRef.current.delete(key);
+  }, []);
+
+  const getOriginPoint = useCallback(
+    (win: OSWindowState, mode: 'open' | 'minimize' | 'close'): { x: number; y: number } => {
+      const stageEl = stageRef.current;
+      const fallback = {
+        x: Math.round(wm.stageSize.width / 2),
+        y: Math.round(wm.stageSize.height + 16),
+      };
+      if (!stageEl) return fallback;
+
+      const stageRect = stageEl.getBoundingClientRect();
+      const sx = stageEl.clientWidth > 0 ? stageRect.width / stageEl.clientWidth : 1;
+      const sy = stageEl.clientHeight > 0 ? stageRect.height / stageEl.clientHeight : 1;
+
+      const parentKind = parentKindFor(win.kind);
+      const candidates =
+        mode === 'minimize'
+          ? [`dock:${win.id}`, `icon:${parentKind}`, 'dock:center']
+          : mode === 'open' && win.animSeq > 1
+            ? [`dock:${win.id}`, `icon:${parentKind}`, 'dock:center']
+            : [`icon:${parentKind}`, `dock:${win.id}`, 'dock:center'];
+
+      for (const key of candidates) {
+        const el = originMapRef.current.get(key);
+        if (!el || !el.isConnected) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 && r.height === 0) continue;
+        return {
+          x: Math.round((r.left + r.width / 2 - stageRect.left) / (sx || 1)),
+          y: Math.round((r.top + r.height / 2 - stageRect.top) / (sy || 1)),
+        };
+      }
+      return fallback;
+    },
+    [wm.stageSize.height, wm.stageSize.width],
+  );
+
+  // Mobile route state
   const [mobileRoute, setMobileRoute] = useState<MobileRoute | null>(() => {
     if (typeof window === 'undefined') return null;
     return parseHash(window.location.hash);
@@ -103,11 +150,10 @@ export default function App() {
     [isMobile, openMobileRoute, wm],
   );
 
-  // Global Linux WM keyboard shortcuts
+  // Global keyboard shortcuts
   useEffect(() => {
     if (booting) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      // Ctrl+K / Cmd+K opens Rofi anywhere
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setKeysOpen(false);
@@ -123,10 +169,7 @@ export default function App() {
         setKeysOpen((o) => !o);
       } else if (e.altKey && !e.ctrlKey && !e.metaKey) {
         const k = e.key.toLowerCase();
-        if (k === 't') {
-          e.preventDefault();
-          wm.toggleLayoutMode();
-        } else if (k === '1' || k === '2' || k === '3') {
+        if (k === '1' || k === '2' || k === '3') {
           e.preventDefault();
           wm.setWorkspace(Number(k) as WorkspaceId);
         } else if (k === 'm' && wm.activeWindowId) {
@@ -146,8 +189,16 @@ export default function App() {
     if (isMobile) return;
     const target = e.target as Element;
     if (target.closest('.os-window, .os-bar, dialog, .os-ctx')) return;
+    const desk = desktopRef.current;
+    if (!desk || !desk.contains(target)) return;
     e.preventDefault();
-    setCtxMenu({ x: e.clientX, y: e.clientY });
+    const rect = desk.getBoundingClientRect();
+    const sx = desk.clientWidth > 0 ? rect.width / desk.clientWidth : 1;
+    const sy = desk.clientHeight > 0 ? rect.height / desk.clientHeight : 1;
+    setCtxMenu({
+      x: (e.clientX - rect.left) / (sx || 1),
+      y: (e.clientY - rect.top) / (sy || 1),
+    });
   };
 
   const renderAppContent = (kind: WindowKind, itemId?: string) => {
@@ -184,8 +235,6 @@ export default function App() {
             onOpen={openTarget}
             soundEnabled={soundEnabled}
             onSetSound={setSoundEnabled}
-            layoutMode={wm.layoutMode}
-            onSetLayout={wm.setLayoutMode}
             onSelectWorkspace={wm.setWorkspace}
             onOpenKeybinds={() => setKeysOpen(true)}
             onReboot={triggerReboot}
@@ -195,21 +244,21 @@ export default function App() {
   };
 
   const mobileTitle = (() => {
-    if (!mobileRoute) return 'demyiien';
-    if (mobileRoute.kind === 'about') return 'about_me.txt';
-    if (mobileRoute.kind === 'projects') return 'projects/';
+    if (!mobileRoute) return 'Demyiien';
+    if (mobileRoute.kind === 'about') return 'About Me';
+    if (mobileRoute.kind === 'projects') return 'Projects';
     if (mobileRoute.kind === 'project') return getProject(mobileRoute.itemId ?? '')?.name ?? 'Project';
-    if (mobileRoute.kind === 'certificates') return 'certificates/';
+    if (mobileRoute.kind === 'certificates') return 'Certificates';
     if (mobileRoute.kind === 'certificate') return getCertificate(mobileRoute.itemId ?? '')?.shortName ?? 'Certificate';
-    if (mobileRoute.kind === 'contact') return 'contact.sh';
-    return 'terminal';
+    if (mobileRoute.kind === 'contact') return 'Contact';
+    return 'Console';
   })();
 
   const mobileBackLabel =
     mobileRoute?.kind === 'project'
       ? 'Projects'
       : mobileRoute?.kind === 'certificate'
-        ? 'Certs'
+        ? 'Certificates'
         : 'Home';
 
   const handleMobileBack = () => {
@@ -229,100 +278,105 @@ export default function App() {
 
   return (
     <div className="os-root" onContextMenu={handleDesktopContextMenu}>
-      <DesktopWallpaper />
       {!isMobile && <CursorTrail paused={booting || draggingWindow} />}
 
-      {isMobile ? (
-        <MobileShell
-          route={mobileRoute}
-          clock={{ shortTime: clock.shortTime, date: clock.date }}
-          soundEnabled={soundEnabled}
-          onToggleSound={toggleSound}
-          onOpen={openMobileRoute}
-          onOpenLauncher={() => setRofiOpen(true)}
-          onBack={handleMobileBack}
-          onHome={handleMobileHome}
-          onReboot={triggerReboot}
-          title={mobileTitle}
-          backLabel={mobileBackLabel}
-        >
-          {mobileRoute ? renderAppContent(mobileRoute.kind, mobileRoute.itemId) : null}
-        </MobileShell>
-      ) : (
-        <div className="os-desktop">
-          <DesktopIcons
-            windows={wm.workspaceWindows}
-            activeWindowId={wm.activeWindowId}
-            obscured={wm.hasMaximized}
-            onOpen={(kind) => wm.openApp(kind)}
-          />
+      <CRTStage isMobile={isMobile} onPowerReboot={triggerReboot}>
+        <DesktopWallpaper />
 
-          <main className="os-stage" aria-label="Workspace">
-            {wm.workspaceWindows.map((win) => (
-              <OSWindow
-                key={win.id}
-                win={win}
-                focused={wm.activeWindowId === win.id}
-                tiledRect={wm.layoutMode === 'tile' ? wm.tiledRects[win.id] : undefined}
-                onFocus={() => wm.focusWindow(win.id)}
-                onClose={() => wm.closeWindow(win.id)}
-                onMinimize={() => wm.minimizeWindow(win.id)}
-                onToggleMaximize={() => wm.toggleMaximize(win.id)}
-                onMove={(x, y) => wm.moveWindow(win.id, x, y)}
-                onResize={(rect) => wm.resizeWindow(win.id, rect)}
-                onBreakTile={() => wm.setLayoutMode('float')}
-                onDragStateChange={setDraggingWindow}
-              >
-                {renderAppContent(win.kind, win.itemId)}
-              </OSWindow>
-            ))}
-          </main>
-
-          <Taskbar
-            workspace={wm.workspace}
-            workspaceCounts={wm.workspaceCounts}
-            windows={wm.workspaceWindows}
-            activeWindowId={wm.activeWindowId}
-            layoutMode={wm.layoutMode}
+        {isMobile ? (
+          <MobileShell
+            route={mobileRoute}
+            clock={{ shortTime: clock.shortTime, date: clock.date }}
             soundEnabled={soundEnabled}
-            clock={{ time: clock.time, date: clock.date }}
-            onSelectWorkspace={wm.setWorkspace}
-            onToggleLayout={wm.toggleLayoutMode}
-            onOpenLauncher={() => setRofiOpen(true)}
-            onOpenKeybinds={() => setKeysOpen(true)}
             onToggleSound={toggleSound}
-            onTaskClick={wm.toggleMinimize}
-          />
-
-          <ContextMenu
-            position={ctxMenu}
-            layoutMode={wm.layoutMode}
-            workspace={wm.workspace}
-            onClose={() => setCtxMenu(null)}
+            onOpen={openMobileRoute}
             onOpenLauncher={() => setRofiOpen(true)}
-            onOpenApp={(kind) => wm.openApp(kind)}
-            onToggleLayout={wm.toggleLayoutMode}
-            onSelectWorkspace={wm.setWorkspace}
-            onCloseAll={wm.closeAll}
+            onBack={handleMobileBack}
+            onHome={handleMobileHome}
             onReboot={triggerReboot}
-          />
-        </div>
-      )}
+            title={mobileTitle}
+            backLabel={mobileBackLabel}
+          >
+            {mobileRoute ? renderAppContent(mobileRoute.kind, mobileRoute.itemId) : null}
+          </MobileShell>
+        ) : (
+          <div ref={desktopRef} className="os-desktop">
+            <DesktopIcons
+              windows={wm.workspaceWindows}
+              activeWindowId={wm.activeWindowId}
+              obscured={wm.hasMaximized}
+              clock={clock}
+              onOpen={(kind, itemId) => wm.openApp(kind, itemId)}
+              registerOrigin={registerOrigin}
+            />
+
+            <main ref={stageRef} className="os-stage" aria-label="Workspace">
+              {wm.workspaceWindows.map((win) => (
+                <OSWindow
+                  key={win.id}
+                  win={win}
+                  focused={wm.activeWindowId === win.id}
+                  stageSize={wm.stageSize}
+                  stageRef={stageRef}
+                  getOriginPoint={getOriginPoint}
+                  onAnimationComplete={wm.finishAnimation}
+                  onFocus={() => wm.focusWindow(win.id)}
+                  onClose={() => wm.closeWindow(win.id)}
+                  onMinimize={() => wm.minimizeWindow(win.id)}
+                  onToggleMaximize={() => wm.toggleMaximize(win.id)}
+                  onMove={(x, y) => wm.moveWindow(win.id, x, y)}
+                  onResize={(rect) => wm.resizeWindow(win.id, rect)}
+                  onDragStateChange={setDraggingWindow}
+                >
+                  {renderAppContent(win.kind, win.itemId)}
+                </OSWindow>
+              ))}
+            </main>
+
+            <Taskbar
+              windows={wm.dockWindows}
+              activeWindowId={wm.activeWindowId}
+              hasVisibleWindows={wm.hasVisibleWindows}
+              soundEnabled={soundEnabled}
+              clock={clock}
+              onGoHome={wm.minimizeAll}
+              onOpenLauncher={() => setRofiOpen(true)}
+              onOpenKeybinds={() => setKeysOpen(true)}
+              onToggleSound={toggleSound}
+              onTaskClick={wm.toggleMinimize}
+              registerOrigin={registerOrigin}
+            />
+
+            <ContextMenu
+              position={ctxMenu}
+              containerSize={{
+                width: wm.stageSize.width,
+                height: wm.stageSize.height + BAR_HEIGHT,
+              }}
+              workspace={wm.workspace}
+              onClose={() => setCtxMenu(null)}
+              onOpenLauncher={() => setRofiOpen(true)}
+              onOpenApp={(kind) => wm.openApp(kind)}
+              onSelectWorkspace={wm.setWorkspace}
+              onCloseAll={wm.closeAll}
+              onReboot={triggerReboot}
+            />
+          </div>
+        )}
+
+        {booting && <BootScreen onComplete={finishBoot} />}
+      </CRTStage>
 
       <RofiLauncher
         open={rofiOpen}
-        layoutMode={wm.layoutMode}
         onClose={() => setRofiOpen(false)}
         onOpenApp={openTarget}
-        onToggleLayout={wm.toggleLayoutMode}
         onSelectWorkspace={wm.setWorkspace}
         onCloseAll={wm.closeAll}
         onReboot={triggerReboot}
       />
 
       <KeybindsModal open={keysOpen} onClose={() => setKeysOpen(false)} />
-
-      {booting && <BootScreen onComplete={finishBoot} />}
     </div>
   );
 }
