@@ -159,8 +159,8 @@ export default function MobileShell({
               <button type="button" onClick={() => onOpen('project', 'pasko-dash')} className="lx-row group">
                 <Trophy size={16} className="shrink-0 text-ag-warn" aria-hidden="true" />
                 <span className="min-w-0 flex-1">
-                  <span className="lx-row-title">Pasko Dash · 1st Place Champion</span>
-                  <span className="lx-row-desc">GDG CTU Main Christmas Game Jam 2026</span>
+                  <span className="lx-row-title">Pasko Dash · Latest Project</span>
+                  <span className="lx-row-desc">Featured Highlight · 1st Place Champion — GDG CTU Main Game Jam 2026</span>
                 </span>
                 <ArrowUpRight size={15} className="shrink-0 text-ag-muted group-hover:text-ag-accent" aria-hidden="true" />
               </button>

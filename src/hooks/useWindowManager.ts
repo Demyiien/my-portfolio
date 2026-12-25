@@ -4,13 +4,13 @@ import { getCertificate } from '@/data/certificates';
 import type { OSWindowState, StageSize, WindowKind, WindowPhase, WorkspaceId } from '@/types';
 
 /** Clearance reserved at the bottom of the CRT screen for the bottom dock & curved rim. */
-export const BAR_HEIGHT = 72;
-const WINDOW_MARGIN = 14;
+export const BAR_HEIGHT = 68;
+const WINDOW_MARGIN = 12;
 const MIN_W = 360;
 const MIN_H = 260;
 const ANIM_FALLBACK_MS = 340;
 
-const DEFAULT_STAGE: StageSize = { width: 1180, height: 660 };
+const DEFAULT_STAGE: StageSize = { width: 1012, height: 570 };
 
 function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -67,25 +67,25 @@ export function parseHash(rawHash: string): { kind: WindowKind; itemId?: string 
 function metaFor(kind: WindowKind, itemId?: string): { title: string; path: string; width: number; height: number } {
   switch (kind) {
     case 'about':
-      return { title: 'About Me', path: 'Demyiien / Profile', width: 900, height: 610 };
+      return { title: 'About Me', path: 'Demyiien / Profile', width: 880, height: 534 };
     case 'projects':
-      return { title: 'Projects', path: 'Workspace / Projects', width: 960, height: 600 };
+      return { title: 'Projects', path: 'Workspace / Projects', width: 920, height: 534 };
     case 'project': {
       const p = itemId ? getProject(itemId) : undefined;
       const name = p?.name ?? itemId ?? 'Project';
-      return { title: name, path: `Projects / ${name}`, width: 900, height: 610 };
+      return { title: name, path: `Projects / ${name}`, width: 880, height: 534 };
     }
     case 'certificates':
-      return { title: 'Certificates', path: 'Workspace / Certificates', width: 940, height: 600 };
+      return { title: 'Certificates', path: 'Workspace / Certificates', width: 920, height: 534 };
     case 'certificate': {
       const c = itemId ? getCertificate(itemId) : undefined;
       const label = c?.shortName ?? itemId ?? 'Certificate';
-      return { title: label, path: `Certificates / ${label}`, width: 860, height: 600 };
+      return { title: label, path: `Certificates / ${label}`, width: 860, height: 534 };
     }
     case 'contact':
-      return { title: 'Contact', path: 'Demyiien / Contact', width: 540, height: 520 };
+      return { title: 'Contact', path: 'Demyiien / Contact', width: 760, height: 450 };
     case 'terminal':
-      return { title: 'Console', path: 'System / Console', width: 700, height: 450 };
+      return { title: 'Console', path: 'System / Console', width: 680, height: 430 };
   }
 }
 

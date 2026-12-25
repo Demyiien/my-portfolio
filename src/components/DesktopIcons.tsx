@@ -174,7 +174,7 @@ export default function DesktopIcons({
             </div>
           </div>
 
-          {/* Featured 1st-Place Highlight Widget */}
+          {/* Latest Project / Featured Highlight Widget */}
           <button
             type="button"
             onClick={() => onOpen('project', 'pasko-dash')}
@@ -183,7 +183,7 @@ export default function DesktopIcons({
             <div className="os-widget-top">
               <span className="os-award-tag">
                 <Trophy size={11} aria-hidden="true" />
-                <span>1ST PLACE · GAME JAM 2026</span>
+                <span>LATEST PROJECT · FEATURED HIGHLIGHT</span>
               </span>
               <ArrowUpRight
                 size={15}
@@ -195,12 +195,13 @@ export default function DesktopIcons({
             <div className="os-widget-feat-body">
               <h2 className="os-widget-feat-title">Pasko Dash</h2>
               <p className="os-widget-feat-desc">
-                GDG CTU Main Christmas Game Jam champion — holiday arcade runner built with Phaser 3 &amp; Vite.
+                1st Place Champion — GDG CTU Main Christmas Game Jam 2026. Holiday arcade runner built with Phaser 3
+                &amp; Vite.
               </p>
             </div>
 
             <div className="os-widget-foot">
-              <span className="os-widget-feat-meta">Featured Award · Phaser 3 · Live Playable</span>
+              <span className="os-widget-feat-meta">1st Place Award · Phaser 3 · Live Playable</span>
               <span className="os-widget-feat-action">Launch →</span>
             </div>
           </button>

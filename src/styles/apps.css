@@ -114,6 +114,21 @@
     0 0 16px rgba(var(--ag-accent-rgb, 61, 245, 160), 0.1);
 }
 
+/* Maximally crisp certificate paper presentation — zero tint or wash over text */
+.ag-cert-stage {
+  padding: 6px;
+  border: 1px solid var(--ag-border-strong, rgba(61, 245, 160, 0.34));
+  border-radius: 3px;
+  background: #ffffff;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.46);
+}
+
+.ag-cert-doc-img {
+  background: #ffffff;
+  border-radius: 1px;
+  image-rendering: auto;
+}
+
 .ag-badge-img {
   border: 1px solid var(--ag-card-border, rgba(61, 245, 160, 0.24));
   border-radius: 3px;
@@ -774,6 +789,9 @@ button.ag-timeline-title:hover {
   border-right: 1px solid var(--ag-border, rgba(61, 245, 160, 0.16));
   background: rgba(6, 14, 11, 0.55);
 }
+.ag-cert-list {
+  width: 236px;
+}
 
 .ag-split-item {
   display: flex;
@@ -842,6 +860,9 @@ button.ag-timeline-title:hover {
   overscroll-behavior: contain;
   padding: 22px 26px;
 }
+.ag-cert-preview {
+  padding: 18px 22px;
+}
 
 .ag-preview-head {
   display: flex;
@@ -870,7 +891,24 @@ button.ag-timeline-title:hover {
   background: var(--ag-sidebar, #060E0B);
 }
 
-/* ---------- Contact Flat Key-Value List & Inputs ---------- */
+/* ---------- Contact Single-Screen Layout, Flat Key-Value List & Inputs ---------- */
+
+.ag-contact-page {
+  padding: 20px 26px;
+}
+
+.ag-contact-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 26px;
+  margin-top: 18px;
+  align-items: start;
+}
+
+.ag-contact-form {
+  padding-left: 24px;
+  border-left: 1px solid var(--ag-border, rgba(61, 245, 160, 0.16));
+}
 
 .ag-kv-list {
   margin: 0;
@@ -879,9 +917,12 @@ button.ag-timeline-title:hover {
 .ag-kv-row {
   display: flex;
   align-items: baseline;
-  gap: 16px;
-  padding: 11px 0;
+  gap: 14px;
+  padding: 10px 0;
   border-bottom: 1px solid rgba(var(--ag-accent-rgb, 61, 245, 160), 0.1);
+}
+.ag-kv-row-stack {
+  align-items: flex-start;
 }
 .ag-kv-row:last-child {
   border-bottom: 0;
@@ -1102,6 +1143,19 @@ button.ag-timeline-title:hover {
 }
 
 @container ag-app (max-width: 560px) {
+  .ag-contact-page {
+    padding: 18px 16px 24px;
+  }
+  .ag-contact-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .ag-contact-form {
+    padding-left: 0;
+    padding-top: 16px;
+    border-left: 0;
+    border-top: 1px solid var(--ag-border, rgba(61, 245, 160, 0.16));
+  }
   .ag-about-page {
     padding: 18px 16px 24px;
   }

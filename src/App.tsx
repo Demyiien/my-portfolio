@@ -24,16 +24,9 @@ import { useClock, useMediaQuery } from '@/hooks/useViewport';
 import { BAR_HEIGHT, hashFor, parentKindFor, parseHash, useWindowManager } from '@/hooks/useWindowManager';
 import type { OSWindowState, WindowKind, WorkspaceId } from '@/types';
 
-const BOOT_SESSION_KEY = 'demyiien-desk-booted';
-
 function shouldBootInitially(): boolean {
   if (typeof window === 'undefined') return false;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
-  try {
-    return sessionStorage.getItem(BOOT_SESSION_KEY) !== '1';
-  } catch {
-    return true;
-  }
+  return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
 function isEditableElement(target: EventTarget | null): boolean {
@@ -114,11 +107,6 @@ export default function App() {
   }, [isMobile]);
 
   const finishBoot = useCallback(() => {
-    try {
-      sessionStorage.setItem(BOOT_SESSION_KEY, '1');
-    } catch {
-      /* optional */
-    }
     setBooting(false);
   }, []);
 
@@ -126,11 +114,6 @@ export default function App() {
     setRofiOpen(false);
     setKeysOpen(false);
     setCtxMenu(null);
-    try {
-      sessionStorage.removeItem(BOOT_SESSION_KEY);
-    } catch {
-      /* optional */
-    }
     setBooting(true);
   }, []);
 
@@ -276,11 +259,22 @@ export default function App() {
     window.history.replaceState(null, '', window.location.pathname + window.location.search);
   };
 
+  const viewingCertificates = isMobile
+    ? mobileRoute?.kind === 'certificates' || mobileRoute?.kind === 'certificate'
+    : wm.windows.some(
+        (w) =>
+          !w.minimized &&
+          w.phase !== 'minimizing' &&
+          w.phase !== 'closing' &&
+          w.id === wm.activeWindowId &&
+          (w.kind === 'certificates' || w.kind === 'certificate'),
+      );
+
   return (
     <div className="os-root" onContextMenu={handleDesktopContextMenu}>
       {!isMobile && <CursorTrail paused={booting || draggingWindow} />}
 
-      <CRTStage isMobile={isMobile} onPowerReboot={triggerReboot}>
+      <CRTStage isMobile={isMobile} calmEffects={viewingCertificates} onPowerReboot={triggerReboot}>
         <DesktopWallpaper />
 
         {isMobile ? (

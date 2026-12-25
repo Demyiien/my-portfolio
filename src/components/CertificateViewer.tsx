@@ -117,22 +117,24 @@ export default function CertificateViewer({ certificate, onSelect }: Props) {
       </header>
 
       <div
-        className="ag-bg-sidebar flex-1 p-4 md:p-6"
+        className="ag-bg-sidebar flex-1 p-3.5 md:p-5"
         role="region"
         aria-label={`${certificate.name} document preview`}
       >
         <div className={zoomed ? 'ag-scroll overflow-x-auto' : undefined}>
           <div
             className={`mx-auto flex justify-center ${
-              zoomed ? 'w-[145%] min-w-[780px]' : 'max-w-3xl'
+              zoomed ? 'w-[145%] min-w-[820px]' : 'max-w-4xl'
             }`}
           >
-            <img
-              src={activeImg}
-              alt={`${certificate.name} — page ${safePage + 1}`}
-              decoding="async"
-              className="ag-doc-img h-auto w-full"
-            />
+            <div className="ag-cert-stage w-full">
+              <img
+                src={activeImg}
+                alt={`${certificate.name} — page ${safePage + 1}`}
+                decoding="async"
+                className="ag-cert-doc-img block h-auto w-full"
+              />
+            </div>
           </div>
         </div>
       </div>

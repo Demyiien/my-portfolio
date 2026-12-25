@@ -19,7 +19,7 @@ export default function CertificatesFolder({ onSelectCertificate, directOpen = f
   const safePage = Math.min(pageIdx, active.previewImages.length - 1);
 
   return (
-    <div className="ag-app-shell ag-split ag-view-enter">
+    <div className="ag-app-shell ag-split ag-cert-split ag-view-enter">
       <div className="ag-split-bar">
         <span className="ag-text inline-flex items-center gap-2 text-[12px] font-semibold">
           <Award size={14} className="ag-text-accent" aria-hidden="true" />
@@ -34,7 +34,7 @@ export default function CertificatesFolder({ onSelectCertificate, directOpen = f
       </div>
 
       <div className="ag-split-body">
-        <div className="ag-split-list ag-scroll" role="listbox" aria-label="Certificates">
+        <div className="ag-split-list ag-cert-list ag-scroll" role="listbox" aria-label="Certificates">
           {certificates.map((cert, idx) => {
             const selected = !directOpen && cert.id === active.id;
             return (
@@ -82,7 +82,7 @@ export default function CertificatesFolder({ onSelectCertificate, directOpen = f
         {!directOpen && (
           <section
             ref={previewRef}
-            className="ag-split-preview ag-scroll"
+            className="ag-split-preview ag-cert-preview ag-scroll"
             aria-label={`Preview of ${active.name}`}
           >
             <div className="ag-preview-head">
@@ -90,10 +90,10 @@ export default function CertificatesFolder({ onSelectCertificate, directOpen = f
                 <p className="ag-font-mono ag-text-muted text-[10.5px] tracking-[0.14em] uppercase">
                   {active.issuer} · {active.date}
                 </p>
-                <h2 className="ag-font-display ag-phosphor-heading ag-text mt-1 text-xl font-bold tracking-tight">
+                <h2 className="ag-font-display ag-phosphor-heading ag-text mt-0.5 text-xl font-bold tracking-tight">
                   {active.name}
                 </h2>
-                <p className="ag-text-secondary mt-1.5 text-[13px] leading-relaxed">
+                <p className="ag-text-secondary mt-1 text-[12.5px] leading-relaxed">
                   {active.summary}
                 </p>
               </div>
@@ -101,14 +101,14 @@ export default function CertificatesFolder({ onSelectCertificate, directOpen = f
                 type="button"
                 onClick={() => onSelectCertificate(active.id)}
                 className="ag-btn shrink-0"
-                title="Open in dedicated viewer window"
+                title="Open in full viewer window"
               >
                 <span>Open view</span>
                 <ArrowUpRight size={13} aria-hidden="true" />
               </button>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
               {active.verifyUrl && (
                 <a
                   href={active.verifyUrl}
@@ -154,13 +154,13 @@ export default function CertificatesFolder({ onSelectCertificate, directOpen = f
               )}
             </div>
 
-            <div className="mt-4">
+            <div className="ag-cert-stage mt-4">
               <img
                 src={`${base}${active.previewImages[safePage]}`}
                 alt={`${active.name} — page ${safePage + 1}`}
                 loading="lazy"
                 decoding="async"
-                className="ag-doc-img h-auto w-full"
+                className="ag-cert-doc-img block h-auto w-full"
               />
             </div>
           </section>
