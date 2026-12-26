@@ -171,7 +171,7 @@ export default function App() {
   const handleDesktopContextMenu = (e: React.MouseEvent<HTMLDivElement>) => {
     if (isMobile) return;
     const target = e.target as Element;
-    if (target.closest('.os-window, .os-bar, dialog, .os-ctx')) return;
+    if (target.closest('.os-window, .os-bar, .os-modal-backdrop, .os-dialog, .os-ctx')) return;
     const desk = desktopRef.current;
     if (!desk || !desk.contains(target)) return;
     e.preventDefault();
@@ -270,6 +270,8 @@ export default function App() {
           (w.kind === 'certificates' || w.kind === 'certificate'),
       );
 
+  const modalOpen = rofiOpen || keysOpen;
+
   return (
     <div className="os-root" onContextMenu={handleDesktopContextMenu}>
       {!isMobile && <CursorTrail paused={booting || draggingWindow} />}
@@ -278,23 +280,25 @@ export default function App() {
         <DesktopWallpaper />
 
         {isMobile ? (
-          <MobileShell
-            route={mobileRoute}
-            clock={{ shortTime: clock.shortTime, date: clock.date }}
-            soundEnabled={soundEnabled}
-            onToggleSound={toggleSound}
-            onOpen={openMobileRoute}
-            onOpenLauncher={() => setRofiOpen(true)}
-            onBack={handleMobileBack}
-            onHome={handleMobileHome}
-            onReboot={triggerReboot}
-            title={mobileTitle}
-            backLabel={mobileBackLabel}
-          >
-            {mobileRoute ? renderAppContent(mobileRoute.kind, mobileRoute.itemId) : null}
-          </MobileShell>
+          <div className="h-full w-full" inert={modalOpen}>
+            <MobileShell
+              route={mobileRoute}
+              clock={{ shortTime: clock.shortTime, date: clock.date }}
+              soundEnabled={soundEnabled}
+              onToggleSound={toggleSound}
+              onOpen={openMobileRoute}
+              onOpenLauncher={() => setRofiOpen(true)}
+              onBack={handleMobileBack}
+              onHome={handleMobileHome}
+              onReboot={triggerReboot}
+              title={mobileTitle}
+              backLabel={mobileBackLabel}
+            >
+              {mobileRoute ? renderAppContent(mobileRoute.kind, mobileRoute.itemId) : null}
+            </MobileShell>
+          </div>
         ) : (
-          <div ref={desktopRef} className="os-desktop">
+          <div ref={desktopRef} className="os-desktop" inert={modalOpen}>
             <DesktopIcons
               windows={wm.workspaceWindows}
               activeWindowId={wm.activeWindowId}
@@ -358,19 +362,19 @@ export default function App() {
           </div>
         )}
 
+        <RofiLauncher
+          open={rofiOpen}
+          onClose={() => setRofiOpen(false)}
+          onOpenApp={openTarget}
+          onSelectWorkspace={wm.setWorkspace}
+          onCloseAll={wm.closeAll}
+          onReboot={triggerReboot}
+        />
+
+        <KeybindsModal open={keysOpen} onClose={() => setKeysOpen(false)} />
+
         {booting && <BootScreen onComplete={finishBoot} />}
       </CRTStage>
-
-      <RofiLauncher
-        open={rofiOpen}
-        onClose={() => setRofiOpen(false)}
-        onOpenApp={openTarget}
-        onSelectWorkspace={wm.setWorkspace}
-        onCloseAll={wm.closeAll}
-        onReboot={triggerReboot}
-      />
-
-      <KeybindsModal open={keysOpen} onClose={() => setKeysOpen(false)} />
     </div>
   );
 }

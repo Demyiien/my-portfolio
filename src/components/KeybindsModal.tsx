@@ -18,72 +18,75 @@ const SHORTCUTS: { keys: string; desc: string }[] = [
 ];
 
 export default function KeybindsModal({ open, onClose }: Props) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const backdropPressedRef = useRef(false);
 
   useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
-    else if (!open && dialog.open) dialog.close();
-  }, [open]);
+    if (!open) return;
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const raf = window.requestAnimationFrame(() => closeBtnRef.current?.focus());
 
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    const onNativeClose = () => {
-      dialog.returnValue = '';
-      onClose();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        onClose();
+      }
     };
-    dialog.addEventListener('close', onNativeClose);
-
-    let pressedOutside = false;
-    const isOutside = (e: PointerEvent) => {
-      const r = dialog.getBoundingClientRect();
-      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-    };
-    const onDown = (e: PointerEvent) => {
-      if (!('closedBy' in HTMLDialogElement.prototype)) pressedOutside = isOutside(e);
-    };
-    const onUp = (e: PointerEvent) => {
-      if (!('closedBy' in HTMLDialogElement.prototype) && pressedOutside && isOutside(e)) dialog.close();
-    };
-    dialog.addEventListener('pointerdown', onDown);
-    dialog.addEventListener('pointerup', onUp);
+    window.addEventListener('keydown', onKeyDown, true);
 
     return () => {
-      dialog.removeEventListener('close', onNativeClose);
-      dialog.removeEventListener('pointerdown', onDown);
-      dialog.removeEventListener('pointerup', onUp);
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener('keydown', onKeyDown, true);
+      const prev = previousFocusRef.current;
+      previousFocusRef.current = null;
+      if (prev && prev.isConnected) {
+        window.requestAnimationFrame(() => prev.focus());
+      }
     };
-  }, [onClose]);
+  }, [open, onClose]);
+
+  if (!open) return null;
 
   return (
-    <dialog
-      ref={dialogRef}
-      aria-labelledby="keys-heading"
-      {...({ closedby: 'any' } as Record<string, string>)}
-      className="os-dialog os-keys-dialog"
+    <div
+      className="os-modal-backdrop"
+      data-modal="keybinds"
+      onPointerDown={(e) => {
+        backdropPressedRef.current = e.target === e.currentTarget;
+      }}
+      onPointerUp={(e) => {
+        if (backdropPressedRef.current && e.target === e.currentTarget) onClose();
+        backdropPressedRef.current = false;
+      }}
     >
-      <div className="os-keys-head">
-        <h1 id="keys-heading" className="inline-flex items-center gap-2 font-display text-sm font-semibold text-ag-text">
-          <Keyboard size={15} className="text-ag-accent" aria-hidden="true" />
-          <span>Keyboard Shortcuts</span>
-        </h1>
-        <form method="dialog">
-          <button type="submit" className="os-wm-btn os-wm-btn-close" aria-label="Close keyboard shortcuts" autoFocus>
+      <div role="dialog" aria-modal="true" aria-labelledby="keys-heading" className="os-dialog os-keys-dialog">
+        <div className="os-keys-head">
+          <h1 id="keys-heading" className="inline-flex items-center gap-2 font-display text-sm font-semibold text-ag-text">
+            <Keyboard size={15} className="text-ag-accent" aria-hidden="true" />
+            <span>Keyboard Shortcuts</span>
+          </h1>
+          <button
+            ref={closeBtnRef}
+            type="button"
+            onClick={onClose}
+            className="os-wm-btn os-wm-btn-close"
+            aria-label="Close keyboard shortcuts"
+          >
             <X size={13} aria-hidden="true" />
           </button>
-        </form>
-      </div>
+        </div>
 
-      <dl className="os-keys-list">
-        {SHORTCUTS.map((s) => (
-          <div key={s.keys} className="os-keys-row">
-            <dt className="os-keys-kbd">{s.keys}</dt>
-            <dd className="text-xs text-ag-text-secondary">{s.desc}</dd>
-          </div>
-        ))}
-      </dl>
-    </dialog>
+        <dl className="os-keys-list terminal-scroll">
+          {SHORTCUTS.map((s) => (
+            <div key={s.keys} className="os-keys-row">
+              <dt className="os-keys-kbd">{s.keys}</dt>
+              <dd className="text-xs text-ag-text-secondary">{s.desc}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
   );
 }

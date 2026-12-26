@@ -32,8 +32,9 @@ export default function RofiLauncher({
   onCloseAll,
   onReboot,
 }: Props) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const backdropPressedRef = useRef(false);
   const [query, setQuery] = useState('');
   const [selectedIdx, setSelectedIdx] = useState(0);
 
@@ -128,143 +129,135 @@ export default function RofiLauncher({
     setSelectedIdx(0);
   }, [query, open]);
 
-  // Open/close native <dialog> via showModal() + light-dismiss fallback when closedby is unsupported
+  // Focus input on open, restore previous focus on close, and close immediately on Escape
   useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
+    if (!open) return;
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setQuery('');
+    setSelectedIdx(0);
+    const raf = window.requestAnimationFrame(() => inputRef.current?.focus());
 
-    if (open && !dialog.open) {
-      setQuery('');
-      setSelectedIdx(0);
-      dialog.showModal();
-      inputRef.current?.focus();
-    } else if (!open && dialog.open) {
-      dialog.close();
-    }
-  }, [open]);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    const onNativeClose = () => {
-      dialog.returnValue = '';
-      onClose();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        onClose();
+      }
     };
-    dialog.addEventListener('close', onNativeClose);
-
-    // Fallback click-outside for browsers without <dialog closedby="any">
-    let pressedOutside = false;
-    const isOutside = (e: PointerEvent) => {
-      const r = dialog.getBoundingClientRect();
-      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-    };
-    const onDown = (e: PointerEvent) => {
-      if (!('closedBy' in HTMLDialogElement.prototype)) pressedOutside = isOutside(e);
-    };
-    const onUp = (e: PointerEvent) => {
-      if (!('closedBy' in HTMLDialogElement.prototype) && pressedOutside && isOutside(e)) dialog.close();
-    };
-    dialog.addEventListener('pointerdown', onDown);
-    dialog.addEventListener('pointerup', onUp);
+    window.addEventListener('keydown', onKeyDown, true);
 
     return () => {
-      dialog.removeEventListener('close', onNativeClose);
-      dialog.removeEventListener('pointerdown', onDown);
-      dialog.removeEventListener('pointerup', onUp);
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener('keydown', onKeyDown, true);
+      const prev = previousFocusRef.current;
+      previousFocusRef.current = null;
+      if (prev && prev.isConnected) {
+        window.requestAnimationFrame(() => prev.focus());
+      }
     };
-  }, [onClose]);
+  }, [open, onClose]);
+
+  if (!open) return null;
 
   const execute = (item: CommandItem | undefined) => {
     if (!item) return;
-    dialogRef.current?.close();
+    onClose();
     item.run();
   };
 
   return (
-    <dialog
-      ref={dialogRef}
-      aria-labelledby="palette-heading"
-      {...({ closedby: 'any' } as Record<string, string>)}
-      className="os-dialog os-rofi"
+    <div
+      className="os-modal-backdrop"
+      data-modal="search"
+      onPointerDown={(e) => {
+        backdropPressedRef.current = e.target === e.currentTarget;
+      }}
+      onPointerUp={(e) => {
+        if (backdropPressedRef.current && e.target === e.currentTarget) onClose();
+        backdropPressedRef.current = false;
+      }}
     >
-      <div className="os-rofi-head">
-        <h1 id="palette-heading" className="sr-only">
-          Quick Search
-        </h1>
-        <Search size={15} className="shrink-0 text-ag-accent" aria-hidden="true" />
-        <input
-          ref={inputRef}
-          type="text"
-          autoComplete="off"
-          spellCheck={false}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'ArrowDown') {
-              e.preventDefault();
-              setSelectedIdx((i) => (filtered.length ? (i + 1) % filtered.length : 0));
-            } else if (e.key === 'ArrowUp') {
-              e.preventDefault();
-              setSelectedIdx((i) => (filtered.length ? (i - 1 + filtered.length) % filtered.length : 0));
-            } else if (e.key === 'Enter') {
-              e.preventDefault();
-              execute(filtered[selectedIdx]);
-            }
-          }}
-          placeholder="Search apps, projects, certificates, or actions..."
-          aria-label="Search apps, projects, certificates, and actions"
-          className="os-rofi-input"
-          autoFocus
-        />
-        <span className="os-kbd">ESC</span>
-      </div>
+      <div role="dialog" aria-modal="true" aria-labelledby="palette-heading" className="os-dialog os-rofi">
+        <div className="os-rofi-head">
+          <h1 id="palette-heading" className="sr-only">
+            Quick Search
+          </h1>
+          <Search size={15} className="shrink-0 text-ag-accent" aria-hidden="true" />
+          <input
+            ref={inputRef}
+            type="text"
+            autoComplete="off"
+            spellCheck={false}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                setSelectedIdx((i) => (filtered.length ? (i + 1) % filtered.length : 0));
+              } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                setSelectedIdx((i) => (filtered.length ? (i - 1 + filtered.length) % filtered.length : 0));
+              } else if (e.key === 'Enter') {
+                e.preventDefault();
+                execute(filtered[selectedIdx]);
+              }
+            }}
+            placeholder="Search apps, projects, certificates, or actions..."
+            aria-label="Search apps, projects, certificates, and actions"
+            className="os-rofi-input"
+          />
+          <button type="button" onClick={onClose} className="os-kbd os-kbd-btn" aria-label="Close Quick Search">
+            ESC
+          </button>
+        </div>
 
-      <div className="os-rofi-list terminal-scroll" role="listbox" aria-label="Search results">
-        {filtered.length === 0 ? (
-          <p className="px-4 py-6 text-center text-xs text-ag-muted">No matches for &ldquo;{query}&rdquo;</p>
-        ) : (
-          filtered.map((item, idx) => {
-            const active = idx === selectedIdx;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="option"
-                aria-selected={active}
-                data-active={active}
-                onMouseEnter={() => setSelectedIdx(idx)}
-                onClick={() => execute(item)}
-                className="os-rofi-row"
-              >
-                <span className="os-rofi-icon">
-                  {item.kind ? (
-                    <AppGlyph kind={item.kind} size={14} />
-                  ) : item.id === 'sys:reboot' ? (
-                    <RotateCcw size={14} aria-hidden="true" />
-                  ) : item.id === 'sys:closeall' ? (
-                    <XCircle size={14} aria-hidden="true" />
-                  ) : item.group === 'PROJECTS' ? (
-                    <FolderKanban size={14} aria-hidden="true" />
-                  ) : item.group === 'CERTIFICATES' ? (
-                    <Award size={14} aria-hidden="true" />
-                  ) : (
-                    <Terminal size={14} aria-hidden="true" />
-                  )}
-                </span>
-                <span className="min-w-0 flex-1 truncate text-left font-medium">{item.label}</span>
-                <span className="hidden truncate font-mono text-[10px] text-ag-muted sm:inline">{item.sub}</span>
-                <span className="os-rofi-group">{item.group}</span>
-              </button>
-            );
-          })
-        )}
-      </div>
+        <div className="os-rofi-list terminal-scroll" role="listbox" aria-label="Search results">
+          {filtered.length === 0 ? (
+            <p className="px-4 py-6 text-center text-xs text-ag-muted">No matches for &ldquo;{query}&rdquo;</p>
+          ) : (
+            filtered.map((item, idx) => {
+              const active = idx === selectedIdx;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="option"
+                  aria-selected={active}
+                  data-active={active}
+                  onMouseEnter={() => setSelectedIdx(idx)}
+                  onClick={() => execute(item)}
+                  className="os-rofi-row"
+                >
+                  <span className="os-rofi-icon">
+                    {item.kind ? (
+                      <AppGlyph kind={item.kind} size={14} />
+                    ) : item.id === 'sys:reboot' ? (
+                      <RotateCcw size={14} aria-hidden="true" />
+                    ) : item.id === 'sys:closeall' ? (
+                      <XCircle size={14} aria-hidden="true" />
+                    ) : item.group === 'PROJECTS' ? (
+                      <FolderKanban size={14} aria-hidden="true" />
+                    ) : item.group === 'CERTIFICATES' ? (
+                      <Award size={14} aria-hidden="true" />
+                    ) : (
+                      <Terminal size={14} aria-hidden="true" />
+                    )}
+                  </span>
+                  <span className="min-w-0 flex-1 truncate text-left font-medium">{item.label}</span>
+                  <span className="hidden truncate font-mono text-[10px] text-ag-muted sm:inline">{item.sub}</span>
+                  <span className="os-rofi-group">{item.group}</span>
+                </button>
+              );
+            })
+          )}
+        </div>
 
-      <div className="os-rofi-foot">
-        <span>↑↓ navigate</span>
-        <span>↵ launch</span>
-        <span className="ml-auto">{filtered.length} entries</span>
+        <div className="os-rofi-foot">
+          <span>↑↓ navigate</span>
+          <span>↵ launch</span>
+          <span className="ml-auto">{filtered.length} entries</span>
+        </div>
       </div>
-    </dialog>
+    </div>
   );
 }

@@ -10,7 +10,7 @@ const MIN_W = 360;
 const MIN_H = 260;
 const ANIM_FALLBACK_MS = 340;
 
-const DEFAULT_STAGE: StageSize = { width: 1012, height: 570 };
+const DEFAULT_STAGE: StageSize = { width: 1226, height: 653 };
 
 function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -67,25 +67,25 @@ export function parseHash(rawHash: string): { kind: WindowKind; itemId?: string 
 function metaFor(kind: WindowKind, itemId?: string): { title: string; path: string; width: number; height: number } {
   switch (kind) {
     case 'about':
-      return { title: 'About Me', path: 'Demyiien / Profile', width: 880, height: 534 };
+      return { title: 'About Me', path: 'Demyiien / Profile', width: 980, height: 610 };
     case 'projects':
-      return { title: 'Projects', path: 'Workspace / Projects', width: 920, height: 534 };
+      return { title: 'Projects', path: 'Workspace / Projects', width: 1040, height: 610 };
     case 'project': {
       const p = itemId ? getProject(itemId) : undefined;
       const name = p?.name ?? itemId ?? 'Project';
-      return { title: name, path: `Projects / ${name}`, width: 880, height: 534 };
+      return { title: name, path: `Projects / ${name}`, width: 980, height: 610 };
     }
     case 'certificates':
-      return { title: 'Certificates', path: 'Workspace / Certificates', width: 920, height: 534 };
+      return { title: 'Certificates', path: 'Workspace / Certificates', width: 1040, height: 610 };
     case 'certificate': {
       const c = itemId ? getCertificate(itemId) : undefined;
       const label = c?.shortName ?? itemId ?? 'Certificate';
-      return { title: label, path: `Certificates / ${label}`, width: 860, height: 534 };
+      return { title: label, path: `Certificates / ${label}`, width: 980, height: 610 };
     }
     case 'contact':
       return { title: 'Contact', path: 'Demyiien / Contact', width: 760, height: 450 };
     case 'terminal':
-      return { title: 'Console', path: 'System / Console', width: 680, height: 430 };
+      return { title: 'Console', path: 'System / Console', width: 720, height: 460 };
   }
 }
 
