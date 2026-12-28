@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { ArrowUpRight, Award, FolderKanban, Mail, MapPin, Sparkles, Terminal, Trophy, UserRound } from 'lucide-react';
+import { ArrowUpRight, Award, FolderKanban, Mail, MapPin, Terminal, Trophy, UserRound } from 'lucide-react';
 import { profile } from '@/data/profile';
 import { projects } from '@/data/projects';
 import { certificates } from '@/data/certificates';
