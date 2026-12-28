@@ -162,7 +162,6 @@ export default function DesktopIcons({
 
             <div className="os-widget-foot">
               <span className="os-widget-stat">
-                <Sparkles size={11} className="text-ag-accent" aria-hidden="true" />
                 <span>
                   {clock.date} · {projects.length} projects · {certificates.length} certs
                 </span>
