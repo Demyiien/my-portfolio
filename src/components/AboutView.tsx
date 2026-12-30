@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, Mail, MapPin, Sparkles, Trophy } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Mail, MapPin, Trophy } from 'lucide-react';
 import GithubIcon from './GithubIcon';
 import mePhoto from '../../assets/images/me.jpg';
 import { profile } from '@/data/profile';
@@ -24,7 +24,6 @@ export default function AboutView({
     <div className="ag-app-shell ag-about-page ag-scroll ag-view-enter h-full overflow-y-auto overscroll-contain">
       <div className="ag-about-bar">
         <span className="ag-font-mono ag-text-accent inline-flex items-center gap-2 text-[11px] font-medium tracking-wide uppercase">
-          <Sparkles size={12} aria-hidden="true" />
           About Me
         </span>
         <span className="ag-text-muted inline-flex items-center gap-1.5 text-[11.5px]">
